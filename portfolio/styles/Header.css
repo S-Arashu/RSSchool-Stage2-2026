@@ -1,0 +1,39 @@
+.header {
+  background-color: #222;
+}
+
+.container__header {
+  display: flex;
+  align-items: center;
+}
+
+.header__logo {
+  height: 20px;
+  width: 20px;
+  background-image: url("/assets/img/icon-heard.png");
+  margin-right: auto;
+}
+
+.nav__list {
+  display: flex;
+  margin-left: auto;
+  justify-content: flex-end;
+  list-style: none;
+  gap: 36px;
+}
+
+.nav__link {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  text-decoration: none;
+  padding: 18px 0px;
+}
+
+.nav__link:hover {
+  color: #ff3c3c;
+}
