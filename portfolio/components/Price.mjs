@@ -2,7 +2,6 @@ import createElement from "../createElements.mjs";
 import { body } from "../index.mjs";
 
 function Price() {
-  createElement;
   const price = createElement("div", "price", body);
 
   const container = createElement("div", "container", price);

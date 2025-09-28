@@ -1,4 +1,5 @@
 import About from "./components/About.mjs";
+import FAQ from "./components/FAQ.mjs";
 import Header from "./components/header.mjs";
 import Hero from "./components/Hero.mjs";
 import Portfolio from "./components/Portfolio.mjs";
@@ -13,4 +14,5 @@ document.addEventListener("DOMContentLoaded", () => {
   About();
   Portfolio();
   Price();
+  FAQ();
 });

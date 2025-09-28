@@ -1,3 +1,7 @@
+.price {
+  padding-bottom: 60px;
+}
+
 .price__title {
   font-family: var(--second-family);
   font-weight: 400;
