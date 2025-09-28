@@ -1,0 +1,177 @@
+.hero {
+  background-color: #222;
+}
+
+.container__hero,
+.hero__main,
+.hero__footer,
+.footer__scroll {
+  display: flex;
+}
+
+.hero__main {
+  justify-content: space-between;
+}
+
+.hero-aside {
+  display: flex;
+  writing-mode: vertical-lr;
+  height: 64%;
+  transform: rotate(180deg);
+  padding: 60px 0px;
+}
+
+.aside__year,
+.aside__desc {
+  font-family: var(--font-family);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 133%;
+  color: #fff;
+}
+
+.aside__line {
+  flex: 2;
+  position: relative;
+}
+
+.aside__line::after {
+  content: "";
+  position: absolute;
+  height: 97%;
+  width: 1px;
+  background-color: #fff;
+  left: 20px;
+  top: 8px;
+}
+
+.desc-wrapper,
+.main__desc,
+.main__desc-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.main__desc {
+  width: 50%;
+  margin: 160px 40px 0px 40px;
+}
+
+.main__desc-wrapper {
+  max-width: 138px;
+  width: 138px;
+}
+
+.main__desc-numbers {
+  display: flex;
+  justify-content: space-around;
+  max-width: 341px;
+}
+
+.numbers__num {
+  font-family: var(--second-family);
+  font-weight: 300;
+  font-size: 48px;
+  line-height: 112%;
+  text-transform: uppercase;
+  text-align: right;
+  color: #fff;
+  align-self: flex-start;
+  margin: 0px 0px 8px 0px;
+}
+
+.numbers__desc {
+  font-family: var(--font-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-align: right;
+  color: #fff;
+  align-self: end;
+  margin: 0px 0px 8px 0px;
+}
+
+.main__desc-title {
+  font-family: var(--second-family);
+  font-weight: 300;
+  font-size: 116px;
+  line-height: 114%;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.main__desc-slogan {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 140%;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.main__photos {
+  display: flex;
+  gap: 40px;
+}
+
+.main__photos-photo-1 {
+  background-image: url("../assets/img/hero-img-1.png");
+  width: 220px;
+  height: 220px;
+  align-self: center;
+  position: relative;
+  top: 105px;
+}
+
+.main__photos-photo-2 {
+  background-image: url("../assets/img/hero-img-2.png");
+  width: 280px;
+  height: 374px;
+  margin-top: 60px;
+  position: relative;
+  top: 46px;
+}
+
+.footer__scroll-desc {
+  font-family: var(--font-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-align: right;
+  color: #fff;
+}
+
+.footer__scroll-img {
+  width: 24px;
+  height: 24px;
+  background-image: url("../assets/img/arrow-down.svg");
+}
+
+.footer__presentation {
+  font-family: var(--font-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-align: right;
+  color: #fff;
+  max-width: 220px;
+}
+
+.hero__footer {
+  justify-content: space-between;
+}
+
+.footer__scroll {
+  align-items: center;
+  gap: 8px;
+  margin-left: 40px;
+  cursor: pointer;
+}
+
+.footer__scroll:hover > .footer__scroll-desc {
+  color: #ff3c3c;
+}
+
+.footer__scroll:hover > .footer__scroll-img {
+  background-image: url("../assets/img/arrow-down-red.png");
+}
