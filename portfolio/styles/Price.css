@@ -1,0 +1,96 @@
+.price__title {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 125%;
+  text-transform: uppercase;
+  color: #222;
+}
+
+.price__description {
+  font-family: var(--font-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  color: #222;
+}
+
+.price__price-block {
+  display: flex;
+  gap: 40px;
+}
+
+.price__container {
+  width: 320px;
+  height: 500px;
+  border: 1px solid #222;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.price__container-title {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 140%;
+  text-transform: uppercase;
+  color: #222;
+}
+
+.price__list {
+  padding: 0 0 0 14px;
+}
+
+.price__elem {
+  font-family: var(--font-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  color: #222;
+}
+
+.price__cost {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #222;
+}
+
+.price__desc {
+  font-family: var(--font-family);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 125%;
+  color: #222;
+}
+
+.price__button {
+  padding: 0px 20px;
+  width: 272px;
+  height: 60px;
+  min-width: 200px;
+  background-color: #222;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+}
+
+.price__container:hover > .price__button {
+  background-color: #ff3c3c;
+  color: #222;
+  border: none;
+}
+
+.price__container:hover {
+  border: 1px solid #ff3c3c;
+}

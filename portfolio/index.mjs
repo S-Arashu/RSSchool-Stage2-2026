@@ -2,6 +2,7 @@ import About from "./components/About.mjs";
 import Header from "./components/header.mjs";
 import Hero from "./components/Hero.mjs";
 import Portfolio from "./components/Portfolio.mjs";
+import Price from "./components/Price.mjs";
 import createElement from "./createElements.mjs";
 
 export const body = document.querySelector("body");
@@ -11,4 +12,5 @@ document.addEventListener("DOMContentLoaded", () => {
   Hero();
   About();
   Portfolio();
+  Price();
 });
