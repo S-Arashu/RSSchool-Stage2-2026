@@ -82,7 +82,7 @@
   width: 100%;
   height: 1px;
   background-color: #fff;
-  bottom: -12px;
+  bottom: -11px;
 }
 
 .question__block::before {
@@ -93,15 +93,20 @@
   right: 0px;
 }
 
+.question__label {
+  padding: 18px 0px;
+}
+
 .question__block:has(.question__input[type="radio"]:checked)::before {
   content: url("../assets/img/minus.png");
 }
-/* .question__input:checked + .question__block::before {
-  content: url("../assets/img/minus.png");
-} */
 
 .faq__block .question__input:not(:checked) + label:hover {
   color: #ff3c3c;
+}
+
+.faq__block .question__input:checked + label:hover {
+  cursor: default;
 }
 
 .question__block:has(
@@ -109,3 +114,9 @@
   )::before {
   content: url("../assets/img/plus-red.png");
 }
+
+/* .question__block:has(
+    .question__input[type="radio"]:checked + label:hover
+  ) {
+  content: url("../assets/img/plus-red.png");
+} */

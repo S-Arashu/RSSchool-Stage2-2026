@@ -1,0 +1,132 @@
+.footer__top {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer__top-desc {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 140%;
+  text-transform: uppercase;
+  text-align: center;
+  color: #222;
+}
+
+.footer__top-wrapper {
+  display: flex;
+  width: 100%;
+  margin: auto;
+  justify-content: center;
+  align-items: center;
+}
+
+.footer__top-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 80%;
+  align-items: center;
+  padding-bottom: 20px;
+}
+
+.footer__top-name {
+  flex-grow: 2;
+  flex-basis: 380px;
+  height: 60px;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #222;
+}
+
+.footer__top-name::placeholder {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #989898;
+  padding-left: 2%;
+}
+
+.footer__top-name:hover,
+.footer__top-phone:hover,
+.footer__top-name:focus,
+.footer__top-phone:focus {
+  border: 1px solid #ff3c3c;
+}
+
+.footer__top-name:focus,
+.footer__top-phone:focus {
+  outline: none;
+}
+
+.footer__top-phone {
+  flex-grow: 2;
+  flex-basis: 380px;
+  height: 60px;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #222;
+  padding-left: 1%;
+}
+
+.footer__top-button {
+  flex-grow: 1;
+  flex-basis: 200px;
+  padding: 0px 20px;
+  height: 60px;
+  background-color: #222;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  cursor: pointer;
+}
+
+.footer__top-button:hover {
+  background-color: #ff3c3c;
+  color: #222;
+  border: none;
+}
+
+.footer__bottom {
+  background-color: #222;
+  display: flex;
+}
+
+.footer__bottom-nav {
+  display: flex;
+  list-style: none;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  /* padding: 20px 0px; */
+}
+
+.bottom-nav__elem {
+  padding: 38px 0px;
+}
+
+.bottom-nav__link {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  text-decoration: none;
+  padding: 38px 20px;
+  cursor: pointer;
+}
