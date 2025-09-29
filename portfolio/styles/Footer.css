@@ -11,6 +11,7 @@
   text-transform: uppercase;
   text-align: center;
   color: #222;
+  margin-top: 3%;
 }
 
 .footer__top-wrapper {
@@ -23,16 +24,14 @@
 
 .footer__top-form {
   display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
   gap: 8px;
-  width: 80%;
+  width: 70%;
   align-items: center;
-  padding-bottom: 20px;
+  padding-bottom: 12px;
 }
 
 .footer__top-name {
-  flex-grow: 2;
+  /* flex-grow: 2; */
   flex-basis: 380px;
   height: 60px;
   font-family: var(--second-family);
@@ -66,7 +65,7 @@
 }
 
 .footer__top-phone {
-  flex-grow: 2;
+  /* flex-grow: 2; */
   flex-basis: 380px;
   height: 60px;
   font-family: var(--second-family);
@@ -79,7 +78,7 @@
 }
 
 .footer__top-button {
-  flex-grow: 1;
+  /* flex-grow: 1; */
   flex-basis: 200px;
   padding: 0px 20px;
   height: 60px;
@@ -109,7 +108,7 @@
   display: flex;
   list-style: none;
   justify-content: center;
-  width: 100%;
+  width: 94%;
   margin: 0;
   /* padding: 20px 0px; */
 }

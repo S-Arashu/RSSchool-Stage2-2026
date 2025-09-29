@@ -19,7 +19,8 @@
   margin-left: auto;
   justify-content: flex-end;
   list-style: none;
-  gap: 36px;
+  gap: 40px;
+  padding-left: 0;
 }
 
 .nav__link {

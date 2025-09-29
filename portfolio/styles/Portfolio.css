@@ -25,7 +25,6 @@
 
 .portfolio__slider-wrapper {
   overflow: hidden;
-  /* height: 654px; */
   padding-bottom: 60px;
 }
 
@@ -36,8 +35,6 @@
   position: relative;
   left: -1239px;
   height: 654px;
-  /* overflow: hidden;
-  flex-wrap: nowrap; */
 }
 
 .slider__img-1,
@@ -52,6 +49,10 @@
 .slider__img-9,
 .slider__img-11 {
   align-self: center;
+}
+
+.slider__img-5 {
+  margin-bottom: 3%;
 }
 
 .slider__img-4,

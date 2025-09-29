@@ -1,5 +1,6 @@
 .hero {
   background-color: #222;
+  padding-bottom: 2.3px;
 }
 
 .container__hero,
@@ -19,6 +20,7 @@
   height: 64%;
   transform: rotate(180deg);
   padding: 60px 0px;
+  width: 2.2%;
 }
 
 .aside__year,
@@ -54,7 +56,7 @@
 
 .main__desc {
   width: 50%;
-  margin: 160px 40px 0px 40px;
+  margin: 160px 40px 0px 50px;
 }
 
 .main__desc-wrapper {
@@ -64,8 +66,9 @@
 
 .main__desc-numbers {
   display: flex;
-  justify-content: space-around;
-  max-width: 341px;
+  justify-content: space-between;
+  margin-top: 4px;
+  max-width: 337px;
 }
 
 .numbers__num {
@@ -98,6 +101,8 @@
   line-height: 114%;
   text-transform: uppercase;
   color: #fff;
+  margin-top: 4.6%;
+  margin-bottom: 3%;
 }
 
 .main__desc-slogan {
@@ -116,18 +121,20 @@
 
 .main__photos-photo-1 {
   background-image: url("../assets/img/hero-img-1.png");
+  max-width: 220px;
   width: 220px;
   height: 220px;
   align-self: center;
   position: relative;
-  top: 105px;
+  top: 114px;
 }
 
 .main__photos-photo-2 {
   background-image: url("../assets/img/hero-img-2.png");
+  max-width: 280px;
   width: 280px;
   height: 374px;
-  margin-top: 60px;
+  margin-top: 17.8px;
   position: relative;
   top: 46px;
 }
@@ -155,16 +162,19 @@
   text-align: right;
   color: #fff;
   max-width: 220px;
+  margin-top: 0.7%;
 }
 
 .hero__footer {
   justify-content: space-between;
+  margin-top: 6%;
 }
 
 .footer__scroll {
   align-items: center;
   gap: 8px;
-  margin-left: 40px;
+  margin-left: 51px;
+  margin-top: 2.5%;
   cursor: pointer;
 }
 
