@@ -58,10 +58,12 @@ function Hero() {
 
   for (let i = 0; i < NUM_OF_PHOTOS; i += 1) {
     const photo = createElement(
-      "div",
+      "img",
       `main__photos-photo-${i + 1}`,
       photoSide
     );
+    photo.setAttribute("src", `../assets/img/hero-img-${i + 1}.png`);
+    photo.setAttribute("alt", "Image");
   }
 
   // hero-footer

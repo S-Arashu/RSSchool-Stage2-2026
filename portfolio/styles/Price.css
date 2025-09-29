@@ -25,6 +25,7 @@
 .price__price-block {
   display: flex;
   gap: 37px;
+  justify-content: center;
 }
 
 .price__container {
@@ -109,4 +110,66 @@
 
 .price__container:hover {
   border: 1px solid #ff3c3c;
+}
+
+@media all and (max-width: 1425px) {
+  .price__price-block {
+    flex-wrap: wrap;
+  }
+}
+
+@media all and (max-width: 768px) {
+  .price__price-block {
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .price__container {
+    padding: 14px;
+    justify-content: space-between;
+    gap: 9px;
+    width: 290px;
+    height: 470.5px;
+  }
+
+  .price__title {
+    margin-top: 8%;
+  }
+
+  .price__description {
+    margin-bottom: 5%;
+  }
+
+  .price__container-title {
+    padding: 7px;
+  }
+
+  .price__list {
+    padding: 0 0 0 21px;
+  }
+
+  .price__cost {
+    margin-left: 3%;
+  }
+
+  .price__desc {
+    margin-bottom: 8%;
+    margin-left: 3%;
+    width: 91%;
+  }
+
+  .price__button {
+    margin-bottom: 3%;
+    margin-left: 3%;
+  }
+}
+
+@media all and (max-width: 380px) {
+  .price__title {
+    margin-top: 17%;
+  }
+
+  .price__description {
+    margin-bottom: 11%;
+  }
 }

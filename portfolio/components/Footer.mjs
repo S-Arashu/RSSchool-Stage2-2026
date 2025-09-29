@@ -30,7 +30,7 @@ function Footer() {
   const button = createElement("button", "footer__top-button", form);
   button.innerText = "book now";
 
-  const footerBottom = createElement("div", "footer__bottom", container);
+  const footerBottom = createElement("div", "footer__bottom", footer);
 
   const NAV = ["instagram", "telegram", "whatsapp", "Europe", "+1 234 9843572"];
 

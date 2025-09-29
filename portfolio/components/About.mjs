@@ -13,7 +13,9 @@ function About() {
     const block = createElement("div", "about__block", container);
 
     if (i === 0) {
-      const imgArea = createElement("div", "about__block-img-1", block);
+      const imgArea = createElement("img", "about__block-img-1", block);
+      imgArea.setAttribute("src", "../assets/img/about-1.png");
+      imgArea.setAttribute("alt", "Photo");
 
       const title = createElement("h1", "about__block-title", block);
       title.innerText = "about me";
@@ -29,9 +31,13 @@ function About() {
 
       desc.innerText =
         "I shoot all across Europe. I love natural light, genuine emotions, and beautiful details. Each shot is a small piece of art. My goal is to create timeless images that tell your unique story.";
-      const imgArea = createElement("div", "about__block-img-2", block);
+      const imgArea = createElement("img", "about__block-img-2", block);
+      imgArea.setAttribute("src", "../assets/img/about-2.png");
+      imgArea.setAttribute("alt", "Photo");
     } else if (i === 2) {
-      const imgArea = createElement("div", "about__block-img-3", block);
+      const imgArea = createElement("img", "about__block-img-3", block);
+      imgArea.setAttribute("src", "../assets/img/about-3.png");
+      imgArea.setAttribute("alt", "Photo");
 
       const desc = createElement("p", "about__block-desc", block);
       desc.classList.add("block-3");

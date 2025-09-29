@@ -115,8 +115,27 @@
   content: url("../assets/img/plus-red.png");
 }
 
-/* .question__block:has(
-    .question__input[type="radio"]:checked + label:hover
-  ) {
-  content: url("../assets/img/plus-red.png");
-} */
+@media all and (max-width: 768px) {
+  .container__faq {
+    flex-direction: column;
+  }
+
+  .faq__info,
+  .faq__block {
+    width: 100%;
+  }
+
+  .faq__info {
+    margin-bottom: 4.5%;
+  }
+
+  .faq__block {
+    padding: 0;
+  }
+}
+
+@media all and (max-width: 380px) {
+  .faq__info {
+    margin-bottom: 9.5%;
+  }
+}
