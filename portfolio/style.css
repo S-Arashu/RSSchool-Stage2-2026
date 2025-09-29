@@ -1,0 +1,75 @@
+:root {
+  --font-family: "Mulish", sans-serif;
+  --second-family: "Oswald", sans-serif;
+}
+
+* {
+  transition: all 0.3s ease-in-out;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+}
+
+.container {
+  max-width: 1400px;
+  margin: auto;
+}
+
+@media all and (max-width: 1425px) {
+  .container {
+    padding: 0 2%;
+  }
+}
+
+@media all and (max-width: 768px) {
+  .container {
+    max-width: 728px;
+  }
+}
+
+@media all and (max-width: 380px) {
+  .container {
+    max-width: 340px;
+  }
+}
+
+@media (hover: hover) {
+  .faq__block .question__input:not(:checked) + label:hover {
+    color: inherit;
+  }
+
+  .footer__top-name:hover,
+  .footer__top-phone:hover {
+    border: 1px solid inherit;
+  }
+
+  .footer__top-button:hover {
+    background-color: inherit;
+  }
+
+  .bottom-nav__link:hover,
+  .nav__link:hover,
+  .burger-nav__link:hover {
+    color: #fff;
+  }
+
+  .footer__scroll:hover > .footer__scroll-desc {
+    color: inherit;
+  }
+
+  .footer__scroll:hover > .footer__scroll-img {
+    background-image: url("../portfolio/assets/img/arrow-down.svg");
+  }
+
+  .price__container:hover > .price__button {
+    background-color: inherit;
+    color: #222;
+    border: none;
+  }
+
+  .price__container:hover {
+    border: 1px solid inherit;
+  }
+}
