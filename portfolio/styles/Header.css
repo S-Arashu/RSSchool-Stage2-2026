@@ -10,7 +10,7 @@
 .header__logo {
   height: 20px;
   width: 20px;
-  background-image: url("/assets/img/icon-heard.png");
+  background-image: url("../assets/img/icon-heard.png");
   margin-right: auto;
 }
 
