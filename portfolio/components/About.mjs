@@ -18,7 +18,7 @@ function About() {
       imgArea.setAttribute("src", "assets/img/about-1.png");
       imgArea.setAttribute("alt", "Photo");
 
-      const title = createElement("h1", "about__block-title", block);
+      const title = createElement("h2", "about__block-title", block);
       title.innerText = "about me";
 
       const desc = createElement("p", "about__block-desc", block);
