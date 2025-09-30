@@ -27,7 +27,7 @@ function Portfolio() {
   for (let i = 0; i < COUNT_OF_IMG; i += 1) {
     const img = createElement("img", `slider__img-${i + 1}`, slider);
     img.setAttribute("alt", `Img ${i + 1}`);
-    img.setAttribute("src", `../assets/img/gallery-${i + 1}.png`);
+    img.setAttribute("src", `/assets/img/gallery-${i + 1}.png`);
   }
 }
 

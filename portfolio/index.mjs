@@ -29,7 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!burger) {
       createBurger();
     }
-    // burger.style.display = "block";
   } else if (width > 768) {
     const burger = document.querySelector(".burger-menu");
     if (burger) {
@@ -48,7 +47,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!burger) {
         createBurger();
       }
-      // burger.style.display = "block";
     } else if (newWidth > 768) {
       const burger = document.querySelector(".burger-menu");
       if (burger) {
@@ -63,10 +61,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const header = document.querySelector(".container__header");
 
     const burgerIcon = createElement("div", "burger-menu", navigation);
-    const BURGER = 2; /* count of lines in burger */
-    // for (let i = 0; i < BURGER; i += 1) {
-    //   const line = createElement("span", "burger-item", burger);
-    // }
 
     burgerIcon.addEventListener("click", () => {
       if (isOpen === false) {
