@@ -3,6 +3,7 @@ import { body } from "../index.mjs";
 
 function Header() {
   const NAV = ["about me", "portfolio", "price", "faq", "contacts"];
+  const links = ["#about", "#portfolio", "#price", "#faq", "#footer"];
 
   const header = createElement("div", "header", body);
 
@@ -18,7 +19,7 @@ function Header() {
   for (let i = 0; i < NAV.length; i += 1) {
     const elem = createElement("li", "nav__elem", ul);
     const link = createElement("a", "nav__link", elem);
-    link.setAttribute("href", "##");
+    link.setAttribute("href", `${links[i]}`);
     link.innerText = `${NAV[i]}`;
   }
 }

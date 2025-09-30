@@ -25,6 +25,7 @@ function FAQ() {
   ];
 
   const faq = createElement("div", "faq", body);
+  faq.setAttribute("id", "faq");
 
   const container = createElement("div", "container", faq);
   container.classList.add("container__faq");

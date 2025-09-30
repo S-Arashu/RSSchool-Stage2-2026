@@ -3,6 +3,7 @@ import { body } from "../index.mjs";
 
 function Footer() {
   const footer = createElement("div", "footer", body);
+  footer.setAttribute("id", "footer");
 
   const container = createElement("div", "container", footer);
   container.classList.add("container__footer");

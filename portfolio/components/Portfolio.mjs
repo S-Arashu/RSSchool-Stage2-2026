@@ -3,6 +3,7 @@ import { body } from "../index.mjs";
 
 function Portfolio() {
   const portfolio = createElement("div", "portfolio", body);
+  portfolio.setAttribute("id", "portfolio");
 
   const container = createElement("div", "container", portfolio);
   container.classList.add("container__portfolio");
