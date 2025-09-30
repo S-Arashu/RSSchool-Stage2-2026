@@ -1,12 +1,12 @@
-import About from "components/About.mjs";
-import BurgerMenu from "components/BurgerMenu.mjs";
-import FAQ from "components/FAQ.mjs";
-import Footer from "components/Footer.mjs";
-import Header from "components/Header.mjs";
-import Hero from "components/Hero.mjs";
-import Portfolio from "components/Portfolio.mjs";
-import Price from "components/Price.mjs";
-import createElement from "createElements.mjs";
+import About from "./components/About.mjs";
+import BurgerMenu from "./components/BurgerMenu.mjs";
+import FAQ from "./components/FAQ.mjs";
+import Footer from "./components/Footer.mjs";
+import Header from "./components/Header.mjs";
+import Hero from "./components/Hero.mjs";
+import Portfolio from "./components/Portfolio.mjs";
+import Price from "./components/Price.mjs";
+import createElement from "./createElements.mjs";
 
 export const body = document.querySelector("body");
 let isOpen = false;
