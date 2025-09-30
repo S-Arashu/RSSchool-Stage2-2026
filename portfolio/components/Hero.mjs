@@ -62,7 +62,7 @@ function Hero() {
       `main__photos-photo-${i + 1}`,
       photoSide
     );
-    photo.setAttribute("src", `../assets/img/hero-img-${i + 1}.png`);
+    photo.setAttribute("src", `assets/img/hero-img-${i + 1}.png`);
     photo.setAttribute("alt", "Image");
   }
 
