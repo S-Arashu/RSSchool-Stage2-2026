@@ -3,6 +3,7 @@ import { body } from "../index.mjs";
 
 function About() {
   const about = createElement("div", "about", body);
+  about.setAttribute("id", "about");
 
   const container = createElement("div", "container", about);
   container.classList.add("container__about");

@@ -3,6 +3,7 @@ import { body } from "../index.mjs";
 
 function Price() {
   const price = createElement("div", "price", body);
+  price.setAttribute("id", "price");
 
   const container = createElement("div", "container", price);
   container.classList.add("container__price");
