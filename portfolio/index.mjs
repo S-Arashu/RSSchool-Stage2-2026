@@ -9,7 +9,9 @@ import Price from "./components/Price.mjs";
 import createElement from "./createElements.mjs";
 
 export const body = document.querySelector("body");
-let isOpen = false;
+export const state = {
+  isOpen: false,
+};
 
 document.addEventListener("DOMContentLoaded", () => {
   Header();
@@ -32,9 +34,17 @@ document.addEventListener("DOMContentLoaded", () => {
   } else if (width > 768) {
     const burger = document.querySelector(".burger-menu");
     if (burger) {
+      const burgerMenu = document.querySelector(".burger");
+      if (burgerMenu) {
+        burgerMenu.style.animation = "close 0.5s ease-in forwards";
+        burgerMenu.remove();
+        state.isOpen = false;
+        burger.classList.remove("open");
+        document.body.style.overflow = "";
+      }
       burger.remove();
+      nav.style.display = "flex";
     }
-    nav.style.display = "flex";
   }
 
   window.addEventListener("resize", () => {
@@ -50,9 +60,17 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (newWidth > 768) {
       const burger = document.querySelector(".burger-menu");
       if (burger) {
+        const burgerMenu = document.querySelector(".burger");
+        if (burgerMenu) {
+          burgerMenu.style.animation = "close 1s ease-in forwards";
+          burgerMenu.remove();
+          state.isOpen = false;
+          burger.classList.remove("open");
+          document.body.style.overflow = "";
+        }
         burger.remove();
+        nav.style.display = "flex";
       }
-      nav.style.display = "flex";
     }
   });
 
@@ -63,18 +81,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const burgerIcon = createElement("div", "burger-menu", navigation);
 
     burgerIcon.addEventListener("click", () => {
-      if (isOpen === false) {
+      if (state.isOpen === false) {
         header.after(BurgerMenu());
-        isOpen = true;
+        state.isOpen = true;
         burgerIcon.classList.add("open");
         document.body.style.overflow = "hidden";
       } else {
         const burger = document.querySelector(".burger");
-        burger.remove();
-        isOpen = false;
+        burger.style.animation = "close 1s ease-in forwards";
+        setTimeout(() => burger.remove(), 1000);
+        state.isOpen = false;
         burgerIcon.classList.remove("open");
         document.body.style.overflow = "";
       }
     });
   }
+
+  const burgerMenu = document.querySelector(".burger");
+  const burger = document.querySelector(".burger-menu");
 });

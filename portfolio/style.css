@@ -7,6 +7,26 @@
   transition: all 0.3s ease-in-out;
 }
 
+@keyframes open {
+  from {
+    right: -100vh;
+  }
+
+  to {
+    right: 0;
+  }
+}
+
+@keyframes close {
+  from {
+    right: 0;
+  }
+
+  to {
+    right: -100vh;
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
