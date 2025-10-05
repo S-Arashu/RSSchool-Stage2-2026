@@ -52,57 +52,11 @@ function Portfolio() {
     sliderMoveAreas
   );
 
-  // // Mouse event listeners for desktop
-  // sliderMoveArea1.addEventListener("mouseenter", () => moveSlider(-1));
-  // sliderMoveArea2.addEventListener("mouseenter", () => moveSlider(1));
-
-  // // Touch event listeners for mobile
-  // sliderWrapper.addEventListener("touchstart", handleTouchStart, false);
-  // sliderWrapper.addEventListener("touchmove", handleTouchMove, false);
-
-  // // Define the moveSlider function
-  // let currentIndex = 0;
-
-  // function moveSlider(direction) {
-  //   const sliderWidth = slider.clientWidth;
-  //   const totalImages = COUNT_OF_IMG;
-
-  //   currentIndex += direction;
-  //   if (currentIndex < 0) currentIndex = 0; // Prevent scrolling past the start
-  //   if (currentIndex >= totalImages) currentIndex = totalImages - 1; // Prevent scrolling past the end
-
-  //   slider.style.transform = `translateX(-${
-  //     currentIndex * (sliderWidth / totalImages)
-  //   }px)`; // Adjust slider position
-  // }
-
-  // // Touch functions
-  // let startX;
-
-  // function handleTouchStart(evt) {
-  //   const firstTouch = evt.touches[0];
-  //   startX = firstTouch.clientX;
-  // }
-
-  // function handleTouchMove(evt) {
-  //   if (!startX) return; // If no startX, do nothing
-  //   const xDiff = startX - evt.touches[0].clientX;
-
-  //   if (Math.abs(xDiff) > 20) {
-  //     // Swipe sensitivity
-  //     moveSlider(xDiff > 0 ? 1 : -1);
-  //     startX = null; // Reset startX
-  //   }
-  // }
-
-  console.dir(slider);
-
   let isMouseOverSlider = false;
 
   sliderMoveArea1.addEventListener("mouseenter", (event) => {
     let target = event.target;
     isMouseOverSlider = true;
-    console.log(isMouseOverSlider);
 
     timerLeft = setInterval(() => {
       let leftSide = target.parentNode.offsetParent.children[0].offsetLeft;
@@ -113,7 +67,6 @@ function Portfolio() {
           clearInterval(timerLeft);
         }
         slider.style.left = +leftSide + 1000 + "px";
-        console.log(leftSide);
       } else {
         slider.style.left = 0 + "px";
         clearInterval(timerLeft);
@@ -122,8 +75,6 @@ function Portfolio() {
   });
 
   sliderMoveArea1.addEventListener("mouseleave", (event) => {
-    let target = event.target;
-    // let left = target.parentNode.offsetParent.children[0].offsetLeft;
     isMouseOverSlider = false;
     if (leftSideSize > -300) {
       slider.style.left = 0 + "px";
@@ -131,24 +82,17 @@ function Portfolio() {
       slider.style.left = leftSideSize + "px";
     }
     clearInterval(timerLeft);
-    console.log(slider.scrollWidth, slider.clientWidth);
-    // while (target === sliderMoveArea1) {
-    //   sliderMoveArea1.style.left = left + 1;
-    //   console.log(left);
-    // }
   });
 
   sliderMoveArea2.addEventListener("mouseenter", (event) => {
     let target = event.target;
     isMouseOverSlider = true;
-    console.dir(target.parentNode.offsetParent.children[0]);
 
     timerRight = setInterval(() => {
       let rightSide = target.parentNode.offsetParent.children[0].offsetLeft;
       rightSideSize = rightSide;
       let fromRightBorder =
         +slider.scrollWidth - +slider.clientWidth - +rightSide;
-      console.log(rightSide);
       if (
         isMouseOverSlider &&
         rightSide > -(+slider.scrollWidth - +slider.clientWidth)
@@ -167,8 +111,6 @@ function Portfolio() {
   });
 
   sliderMoveArea2.addEventListener("mouseleave", (event) => {
-    let target = event.target;
-    // let left = target.parentNode.offsetParent.children[0].offsetLeft;
     isMouseOverSlider = false;
     if (rightSideSize <= -(+slider.scrollWidth - +slider.clientWidth - 300)) {
       slider.style.left = -(+slider.scrollWidth - +slider.clientWidth) + "px";
@@ -177,17 +119,49 @@ function Portfolio() {
     }
 
     clearInterval(timerRight);
-    // if (rightSideSize <= -2200) {
-    //   slider.style.right = 0 + "px";
-    // }
-    clearInterval(timerRight);
-
-    console.log(isMouseOverSlider);
-    // while (target === sliderMoveArea1) {
-    //   sliderMoveArea1.style.left = left + 1;
-    //   console.log(left);
-    // }
   });
+
+  sliderWrapper.addEventListener("touchstart", handleTouchStart, false);
+  sliderWrapper.addEventListener("touchmove", handleTouchMove, false);
+
+  let startX;
+
+  function handleTouchStart(event) {
+    const firstTouch = event.touches[0];
+    startX = firstTouch.clientX;
+  }
+
+  function handleTouchMove(event) {
+    if (!startX) return;
+    const xDiff = startX - event.touches[0].clientX;
+    let position;
+
+    if (event.target.offsetParent.className === "slider-move-areas") {
+      position = event.target.offsetParent.offsetParent.children[0].offsetLeft;
+    } else {
+      position = event.target.offsetParent.children[0].offsetLeft;
+    }
+    if (Math.abs(xDiff) > 20) {
+      let side = event.touches[0].clientX;
+      if (startX > side) {
+        let fromRightBorder =
+          +slider.scrollWidth - +slider.clientWidth - +position * -1;
+        if (fromRightBorder <= 300) {
+          slider.style.left =
+            -(+slider.scrollWidth - +slider.clientWidth) + "px";
+          return;
+        }
+        slider.style.left = +position - 500 + "px";
+      } else {
+        if (position >= -300) {
+          slider.style.left = 0 + "px";
+          return;
+        }
+        slider.style.left = +position + 500 + "px";
+      }
+      startX = null;
+    }
+  }
 }
 
 export default Portfolio;

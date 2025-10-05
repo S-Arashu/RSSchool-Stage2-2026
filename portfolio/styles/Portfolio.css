@@ -36,7 +36,6 @@
   position: relative;
   left: -1239px;
   height: 654px;
-  /* transform: translateX(0); */
   transition: all 0.5 ease;
 }
 
@@ -79,6 +78,5 @@
 .slider-move-area-2 {
   width: 30%;
   height: inherit;
-  border: 1px solid red;
   cursor: pointer;
 }
