@@ -26,6 +26,7 @@
 .portfolio__slider-wrapper {
   overflow: hidden;
   padding-bottom: 60px;
+  position: relative;
 }
 
 .portfolio__slider {
@@ -35,6 +36,8 @@
   position: relative;
   left: -1239px;
   height: 654px;
+  /* transform: translateX(0); */
+  transition: all 0.5 ease;
 }
 
 .slider__img-1,
@@ -60,4 +63,22 @@
 .slider__img-10,
 .slider__img-12 {
   align-self: flex-start;
+}
+
+.slider-move-areas {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.slider-move-area-1,
+.slider-move-area-2 {
+  width: 30%;
+  height: inherit;
+  border: 1px solid red;
+  cursor: pointer;
 }
