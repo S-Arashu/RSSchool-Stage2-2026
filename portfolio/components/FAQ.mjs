@@ -2,6 +2,8 @@ import createElement from "../createElements.mjs";
 import { body } from "../index.mjs";
 
 function FAQ() {
+  let checkedItem = localStorage.getItem("checked");
+
   const QUESTIONS = [
     "How do I book a shoot?",
     "Can I choose the location myself?",
@@ -47,7 +49,7 @@ function FAQ() {
     input.setAttribute("id", `question-${i + 1}`);
     input.setAttribute("name", "question");
     input.setAttribute("type", "radio");
-    if (i === 0) {
+    if (i === 0 || i == checkedItem - 1) {
       input.setAttribute("checked", "");
     }
 
@@ -59,6 +61,11 @@ function FAQ() {
 
     const answerText = createElement("p", "answer__text", answerBlock);
     answerText.innerText = ANSWERS[i];
+
+    questionBlock.addEventListener("change", (event) => {
+      let target = event.target;
+      localStorage.setItem("checked", target.id.at(-1));
+    });
   }
 }
 
