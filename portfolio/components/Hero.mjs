@@ -80,6 +80,12 @@ function Hero() {
   const presentation = createElement("p", "footer__presentation", footer);
   presentation.innerText =
     "Hi! I’m Vera, a photographer. For me, photography is more than just an image. ";
+
+  scroll.addEventListener("click", () => {
+    document.getElementById("about").scrollIntoView({
+      behavior: "smooth",
+    });
+  });
 }
 
 export default Hero;
