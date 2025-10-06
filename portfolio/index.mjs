@@ -96,7 +96,4 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
-  const burgerMenu = document.querySelector(".burger");
-  const burger = document.querySelector(".burger-menu");
 });
