@@ -1,0 +1,157 @@
+.modal {
+  width: 100%;
+  /* height: 100vh; */
+  background-color: rgba(34, 34, 34, 0.6);
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+}
+
+.container__modal {
+  max-width: 500px;
+  width: 500px;
+  height: 356px;
+  background-color: #fff;
+}
+
+.modal__block {
+  display: flex;
+  flex-direction: column;
+  height: inherit;
+}
+
+.modal-form {
+  display: flex;
+  flex-wrap: wrap;
+  width: 76%;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.modal__wrapper {
+  margin-top: 7.5%;
+}
+
+.modal-button {
+  flex-grow: 1;
+  flex-basis: 200px;
+  padding: 0px 20px;
+  height: 60px;
+  background-color: #222;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  cursor: pointer;
+}
+
+.modal__close {
+  text-align: end;
+  padding-top: 3.5%;
+  padding-right: 3.5%;
+}
+
+.modal__desc {
+  margin-bottom: -5%;
+}
+
+/* .modal__name,
+.modal__email {
+  height: 53px;
+} */
+
+.modal__name {
+  flex-basis: 380px;
+  height: 53px;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #222;
+}
+
+.modal__name::placeholder {
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #989898;
+  padding-left: 2%;
+}
+
+.modal__name:hover,
+.modal__email:hover,
+.modal__name:focus,
+.modal__email:focus {
+  border: 1px solid #ff3c3c;
+}
+
+.modal__name:focus,
+.modal__email:focus {
+  outline: none;
+}
+
+.modal__email {
+  flex-basis: 380px;
+  height: 60px;
+  font-family: var(--second-family);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 150%;
+  text-transform: uppercase;
+  color: #222;
+  padding-left: 1%;
+}
+
+.modal__img {
+  cursor: pointer;
+}
+
+@media all and (max-width: 768px) {
+  .container__modal {
+    padding: 0;
+  }
+
+  .modal__desc {
+    margin-top: 2%;
+  }
+}
+
+@media all and (max-width: 580px) {
+  .container__modal {
+    width: 340px;
+    height: 384px;
+  }
+
+  .modal__name,
+  .modal__email {
+    flex-basis: 273px;
+  }
+
+  .modal-button {
+    flex-basis: 300px;
+  }
+
+  .modal__desc {
+    width: 90%;
+    padding-top: 2%;
+    padding-left: 5%;
+  }
+
+  .modal-form {
+    width: 88%;
+  }
+
+  .modal__close {
+    padding-top: 5.2%;
+    padding-right: 5.5%;
+  }
+}

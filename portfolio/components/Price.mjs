@@ -1,5 +1,6 @@
 import createElement from "../createElements.mjs";
 import { body } from "../index.mjs";
+import Modal from "./Modal.mjs";
 
 function Price() {
   const price = createElement("div", "price", body);
@@ -130,6 +131,32 @@ function Price() {
 
     const button = createElement("button", "price__button", block);
     button.innerText = "Book now";
+
+    let size;
+    let height;
+
+    window.addEventListener("resize", () => {
+      size = window.scrollY;
+      height = window.innerHeight;
+
+      const modal = document.querySelector(".modal");
+
+      if (modal) {
+        modal.style.top = window.scrollY + "px";
+        modal.style.height = window.innerHeight + "px";
+      }
+    });
+
+    button.addEventListener("click", () => {
+      Modal();
+      document.body.style.overflow = "hidden";
+      console.log(size, height, window.scrollY, window.innerHeight);
+
+      const modal = document.querySelector(".modal");
+
+      modal.style.top = size || window.scrollY + "px";
+      modal.style.height = height || window.innerHeight + "px";
+    });
   }
 }
 

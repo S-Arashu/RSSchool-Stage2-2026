@@ -47,6 +47,8 @@
   text-transform: uppercase;
   color: #fff;
   cursor: pointer;
+  width: 100%;
+  display: inline-block;
 }
 
 .faq__block input {
@@ -62,7 +64,7 @@
   transition: height 0.3s ease-in-out;
 }
 
-.faq__block input:checked ~ .answer__block {
+.question__block input:checked ~ .answer__block {
   transition: height 0.3s ease-in-out;
   height: auto;
 }
@@ -78,6 +80,7 @@
 .question__block {
   position: relative;
   padding: 0px 0px 7px 0px;
+  cursor: pointer;
 }
 
 .question__block::after {
@@ -101,17 +104,18 @@
   content: url("../assets/img/minus.png");
 }
 
-.faq__block .question__input:not(:checked) + label:hover {
+.question__block:has(.question__input:not(:checked)):hover > .question__label {
   color: #ff3c3c;
 }
 
-.faq__block .question__input:checked + label:hover {
+.question__block:has(.question__input:checked):hover,
+.question__block:has(.question__input:checked):hover > .question__label {
   cursor: default;
 }
 
 .question__block:has(
-    .question__input[type="radio"]:not(:checked) + label:hover
-  )::before {
+    .question__input[type="radio"]:not(:checked)
+  ):hover::before {
   content: url("../assets/img/plus-red.png");
 }
 
