@@ -138,6 +138,8 @@ function updateKey(keyId, newKey) {
   });
 }
 
+let currentModalInput = null;
+
 function createModal(keyId) {
   const background = createElement("div", "background", body);
   background.setAttribute("id", "container");
@@ -146,13 +148,14 @@ function createModal(keyId) {
   modalTitle.innerText = "Edit Key";
   const modalDesc = createElement("p", "modal__desc", modal);
   modalDesc.innerText = "Press Enter to confirm, or click outside to cancel";
-  const modalInput = createElement("input", "modal__input", modal);
-  modalInput.setAttribute("type", "text");
-  modalInput.setAttribute("maxLength", 1);
-  modalInput.setAttribute("value", state.keys[keyId]);
-  modalInput.dataset.keyId = keyId;
 
-  input.addEventListener("input", (event) => {
+  currentModalInput = createElement("input", "modal__input", modal);
+  currentModalInput.setAttribute("type", "text");
+  currentModalInput.setAttribute("maxLength", 1);
+  currentModalInput.setAttribute("value", state.keys[keyId]);
+  currentModalInput.dataset.keyId = keyId;
+
+  currentModalInput.addEventListener("input", (event) => {
     const value = event.target.value.toUpperCase();
     if (value && /^[A-Z]$/.test(value)) {
       event.target.value = value;
@@ -160,6 +163,8 @@ function createModal(keyId) {
       event.target.value = "";
     }
   });
+
+  setTimeout(() => currentModalInput.focus(), 0);
 }
 
 function removeModal() {
@@ -168,14 +173,14 @@ function removeModal() {
     background.remove();
   }
   state.editingKeyId = null;
+  currentModalInput = null;
 }
 
 function confirmEdit() {
-  const input = document.querySelector(".modal__input");
-  if (!input) return;
+  if (!currentModalInput) return;
 
-  const newKey = input.value.toUpperCase();
-  const keyId = parseInt(input.dataset.keyId);
+  const newKey = currentModalInput.value.toUpperCase();
+  const keyId = parseInt(currentModalInput.dataset.keyId);
 
   const existingKeyId = findKey(newKey);
   if (existingKeyId && existingKeyId !== keyId) {
@@ -228,8 +233,7 @@ document.addEventListener("keydown", (event) => {
   const key = event.key.toUpperCase();
 
   if (state.editingKeyId !== null) {
-    const input = document.querySelector(".modal__input");
-    if (event.key === "Enter" && input) {
+    if (event.key === "Enter" && currentModalInput) {
       confirmEdit();
     }
     return;
@@ -255,3 +259,84 @@ document.addEventListener("keyup", (event) => {
     deactivateKey(keyId);
   }
 });
+
+async function playSequence() {
+  const sequenceInput = document.getElementById("sequence-input");
+  const sequence = sequenceInput.value.trim().toUpperCase();
+
+  if (!sequence) {
+    showError("Please enter a sequence first");
+    return;
+  }
+
+  state.isPlaying = true;
+  disableControls();
+
+  for (let i = 0; i < sequence.length; i++) {
+    const letter = sequence[i];
+    const keyId = findKey(letter);
+
+    if (keyId) {
+      play(keyId);
+      activateKey(keyId);
+      await sleep(400);
+      deactivateKey(keyId);
+      await sleep(100);
+    }
+  }
+
+  state.isPlaying = false;
+  enableControls();
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function disableControls() {
+  const sequenceInput = document.getElementById("sequence-input");
+  const playButton = document.getElementById("sequence-button");
+  const pianoKeys = document.querySelectorAll(".piano-key");
+  const editButtons = document.querySelectorAll(".edit-button");
+
+  if (sequenceInput) sequenceInput.disabled = true;
+  if (playButton) playButton.disabled = true;
+
+  pianoKeys.forEach((key) => key.classList.add("disabled"));
+  editButtons.forEach((btn) => btn.classList.add("disabled"));
+}
+
+function enableControls() {
+  const sequenceInput = document.getElementById("sequence-input");
+  const playButton = document.getElementById("sequence-button");
+  const pianoKeys = document.querySelectorAll(".piano-key");
+  const editButtons = document.querySelectorAll(".edit-button");
+
+  if (sequenceInput) sequenceInput.disabled = false;
+  if (playButton) playButton.disabled = false;
+
+  pianoKeys.forEach((key) => key.classList.remove("disabled"));
+  editButtons.forEach((btn) => btn.classList.remove("disabled"));
+}
+
+input.addEventListener("input", (event) => {
+  const value = event.target.value.toUpperCase();
+  const validKeys = Object.values(state.keys);
+  const filtered = value
+    .split("")
+    .filter((char) => validKeys.includes(char))
+    .join("");
+  event.target.value = filtered;
+});
+
+button.addEventListener("click", playSequence);
+
+function showError(message) {
+  if (error) {
+    error.textContent = message;
+    error.classList.add("visible");
+    setTimeout(() => {
+      error.classList.remove("visible");
+    }, 3000);
+  }
+}
