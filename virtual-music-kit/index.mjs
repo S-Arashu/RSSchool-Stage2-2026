@@ -1,6 +1,6 @@
 import createElement from "./createElements.mjs";
 
-const PIANO_CONFIG = {
+const PIANO_KEYS = {
   keys: [
     { id: 1, note: "E", frequency: 5274.0, defaultKey: "A" },
     { id: 2, note: "D#", frequency: 4978.0, defaultKey: "S" },
@@ -14,7 +14,7 @@ const PIANO_CONFIG = {
 
 const body = document.querySelector("body");
 
-const container = createElement("div", "app-container", body);
+const container = createElement("div", "container", body);
 
 const header = createElement("div", "header", container);
 const title = createElement("h1", "header__title", header);
@@ -42,3 +42,44 @@ error.setAttribute("id", "controls__error");
 
 const info = createElement("div", "info", container);
 info.setAttribute("id", "info");
+
+const state = {
+  keys: {},
+  activeKeys: new Set(),
+  isPlaying: false,
+  editingKeyId: null,
+  pressedKeys: new Set(),
+  audio: null,
+};
+
+function keyAssign() {
+  PIANO_KEYS.keys.forEach((key) => {
+    state.keys[key.id] = key.defaultKey;
+  });
+}
+
+function createKeys() {
+  pianoContainer.innerHTML = "";
+
+  PIANO_KEYS.keys.forEach((key) => {
+    const keyWrapper = createElement("div", "key-wrapper", pianoContainer);
+    const pianoKey = createElement("div", "piano-key", keyWrapper);
+    pianoKey.dataset.keyId = key.id;
+
+    const keyLabel = createElement("div", "key-label", pianoKey);
+    keyLabel.textContent = state.keys[key.id];
+    keyLabel.dataset.keyId = key.id;
+
+    const noteLabel = createElement("div", "note-label", pianoKey);
+    noteLabel.textContent = key.note;
+
+    const editButton = createElement("button", "edit-button", keyWrapper);
+    editButton.textContent = "Edit Key";
+    editButton.dataset.keyId = key.id;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  keyAssign();
+  createKeys();
+});
