@@ -42,6 +42,7 @@ error.setAttribute("id", "controls__error");
 
 const info = createElement("div", "info", container);
 info.setAttribute("id", "info");
+info.innerText = `Max sequence length: ${PIANO_KEYS.keys.length * 2}`;
 
 const state = {
   keys: {},
@@ -78,6 +79,89 @@ function createKeys() {
     editButton.dataset.keyId = key.id;
   });
 }
+
+function findKey(letter) {
+  for (const [keyId, assignedKey] of Object.entries(state.keys)) {
+    if (assignedKey === letter) {
+      return parseInt(keyId);
+    }
+  }
+  return null;
+}
+
+function activateKey(keyId) {
+  if (state.activeKeys.has(keyId)) return;
+
+  state.activeKeys.add(keyId);
+  const pianoKeys = document.querySelectorAll(".piano-key");
+  pianoKeys.forEach((key) => {
+    if (parseInt(key.dataset.keyId) === keyId) {
+      key.classList.add("active");
+    }
+  });
+}
+
+function deactivateKey(keyId) {
+  state.activeKeys.delete(keyId);
+  const pianoKeys = document.querySelectorAll(".piano-key");
+  pianoKeys.forEach((key) => {
+    if (parseInt(key.dataset.keyId) === keyId) {
+      key.classList.remove("active");
+    }
+  });
+}
+
+function play(keyId) {
+  const key = PIANO_KEYS.keys.find((k) => k.id === keyId);
+  if (!key) return;
+
+  if (!state.audio) {
+    state.audio = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  const oscillator = state.audio.createOscillator();
+  const gainNode = state.audio.createGain();
+
+  oscillator.connect(gainNode);
+  gainNode.connect(state.audio.destination);
+
+  oscillator.frequency.value = key.frequency;
+  oscillator.type = "sine";
+
+  gainNode.gain.setValueAtTime(0.3, state.audio.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(
+    0.01,
+    state.audio.currentTime + 0.5
+  );
+
+  oscillator.start(state.audio.currentTime);
+  oscillator.stop(state.audio.currentTime + 0.5);
+}
+
+document.addEventListener("mousedown", (event) => {
+  const pianoKey = event.target.closest(".piano-key");
+  if (pianoKey && !state.isPlaying) {
+    const keyId = parseInt(pianoKey.dataset.keyId);
+    play(keyId);
+    activateKey(keyId);
+  }
+});
+
+document.addEventListener("mouseup", (event) => {
+  const pianoKey = event.target.closest(".piano-key");
+  if (pianoKey) {
+    const keyId = parseInt(pianoKey.dataset.keyId);
+    deactivateKey(keyId);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  const keyId = findKey(key);
+  if (keyId) {
+    play(keyId);
+    activateKey(keyId);
+  }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   keyAssign();
