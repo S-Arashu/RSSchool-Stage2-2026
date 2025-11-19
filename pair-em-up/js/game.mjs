@@ -177,13 +177,13 @@ export class Game {
   }
 
   removePair(index1, index2, num1, num2) {
-    if (num1 === num2) {
-      if (num1 === 5) {
+    if (+num1 === +num2) {
+      if (+num1 === 5) {
         this.score += 3;
       } else {
         this.score += 1;
       }
-    } else if (num1 + num2 === 10) {
+    } else if (+num1 + +num2 === 10) {
       this.score += 2;
     }
 
@@ -200,6 +200,26 @@ export class Game {
       setTimeout(() => {
         console.log(`ПОБЕДА! Ваш счёт: ${this.score}`);
       }, 500);
+    } else {
+      setTimeout(() => {
+        this.checkGameOver();
+      }, 100);
+    }
+  }
+
+  checkGameOver() {
+    const availableMoves = this.findAvailableMoves();
+
+    if (availableMoves.length === 0) {
+      this.stopTimer();
+
+      setTimeout(() => {
+        console.log(
+          `Игра окончена!\n\nНет доступных ходов.\nВаш счёт: ${
+            this.score
+          }\nВремя: ${this.getFormattedTime()}`
+        );
+      }, 300);
     }
   }
 
@@ -295,5 +315,85 @@ export class Game {
     if (window.initStartScreen) {
       window.initStartScreen();
     }
+  }
+
+  findAvailableMoves() {
+    const moves = [];
+
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.grid[i] === null) continue;
+
+      for (let j = i + 1; j < this.grid.length; j++) {
+        if (this.grid[j] === null) continue;
+
+        const num1 = this.grid[i];
+        const num2 = this.grid[j];
+
+        const isValidPair = +num1 === +num2 || +num1 + +num2 === 10;
+
+        if (isValidPair) {
+          if (this.canConnect(i, j)) {
+            moves.push([i, j]);
+          }
+        }
+      }
+    }
+
+    return moves;
+  }
+
+  canConnect(index1, index2) {
+    const row1 = Math.floor(index1 / 9);
+    const col1 = index1 % 9;
+    const row2 = Math.floor(index2 / 9);
+    const col2 = index2 % 9;
+
+    const isAdjacent =
+      (Math.abs(row1 - row2) === 1 && col1 === col2) ||
+      (Math.abs(col1 - col2) === 1 && row1 === row2);
+
+    if (isAdjacent) {
+      return true;
+    }
+
+    if (row1 === row2) {
+      return this.isPathClear(index1, index2, 'horizontal');
+    }
+
+    if (col1 === col2) {
+      return this.isPathClear(index1, index2, 'vertical');
+    }
+
+    if (col1 === 8 && col2 === 0 && row2 === row1 + 1) {
+      return true;
+    }
+
+    return false;
+  }
+
+  isPathClear(index1, index2, direction) {
+    const start = Math.min(index1, index2);
+    const end = Math.max(index1, index2);
+
+    if (direction === 'horizontal') {
+      for (let i = start + 1; i < end; i++) {
+        if (this.grid[i] !== null) {
+          return false;
+        }
+      }
+    } else {
+      const col = index1 % 9;
+      const startRow = Math.floor(start / 9);
+      const endRow = Math.floor(end / 9);
+
+      for (let row = startRow + 1; row < endRow; row++) {
+        const index = row * 9 + col;
+        if (this.grid[index] !== null) {
+          return false;
+        }
+      }
+    }
+
+    return true;
   }
 }
