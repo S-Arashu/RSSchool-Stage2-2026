@@ -361,3 +361,17 @@ body {
     font-size: 24px;
   }
 }
+
+.assist-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.assist-btn:disabled:hover {
+  box-shadow: none;
+}
+
+.revert-btn {
+  background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+}
