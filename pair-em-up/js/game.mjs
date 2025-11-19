@@ -74,11 +74,20 @@ export class Game {
       this.resetGame();
     });
 
+    const menuBtn = createElement('button', ['menu-btn'], 'В меню');
+    menuBtn.addEventListener('click', () => {
+      this.backToMenu();
+    });
+
+    const buttonsContainer = createElement('div', ['buttons-container'], '');
+    buttonsContainer.appendChild(resetBtn);
+    buttonsContainer.appendChild(menuBtn);
+
     gameContainer.appendChild(modeTitle);
     gameContainer.appendChild(scoreDisplay);
     gameContainer.appendChild(timerDisplay);
     gameContainer.appendChild(gridContainer);
-    gameContainer.appendChild(resetBtn);
+    gameContainer.appendChild(buttonsContainer);
 
     document.body.appendChild(gameContainer);
   }
@@ -275,6 +284,16 @@ export class Game {
     const timerElement = document.querySelector('.timer-display');
     if (timerElement) {
       timerElement.textContent = `${formattedTime}`;
+    }
+  }
+
+  backToMenu() {
+    this.stopTimer();
+
+    document.body.innerHTML = '';
+
+    if (window.initStartScreen) {
+      window.initStartScreen();
     }
   }
 }
