@@ -7,10 +7,14 @@ export class Game {
     this.score = 0;
     this.targetScore = 100;
     this.selectedCells = [];
+    this.timer = 0;
+    this.timerInterval = null;
 
     this.generateGrid();
 
     this.showGameScreen();
+
+    this.startTimer();
   }
 
   generateGrid() {
@@ -61,6 +65,8 @@ export class Game {
       `Счёт: ${this.score} / ${this.targetScore}`
     );
 
+    const timerDisplay = createElement('div', ['timer-display'], '00:00');
+
     const gridContainer = this.createGridElement();
 
     const resetBtn = createElement('button', ['reset-btn'], 'Начать заново');
@@ -70,6 +76,7 @@ export class Game {
 
     gameContainer.appendChild(modeTitle);
     gameContainer.appendChild(scoreDisplay);
+    gameContainer.appendChild(timerDisplay);
     gameContainer.appendChild(gridContainer);
     gameContainer.appendChild(resetBtn);
 
@@ -77,12 +84,18 @@ export class Game {
   }
 
   resetGame() {
+    this.stopTimer();
+
+    this.timer = 0;
+
     this.score = 0;
     this.selectedCells = [];
 
     this.generateGrid();
 
     this.showGameScreen();
+
+    this.startTimer();
   }
 
   createGridElement() {
@@ -173,10 +186,21 @@ export class Game {
     this.selectedCells = [];
 
     if (this.score >= this.targetScore) {
+      this.stopTimer();
+
       setTimeout(() => {
         console.log(`ПОБЕДА! Ваш счёт: ${this.score}`);
       }, 500);
     }
+  }
+
+  getFormattedTime() {
+    const minutes = Math.floor(this.timer / 60);
+    const seconds = this.timer % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(
+      2,
+      '0'
+    )}`;
   }
 
   invalidPair() {
@@ -220,5 +244,37 @@ export class Game {
     }
 
     return shuffled;
+  }
+
+  startTimer() {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+
+    this.timerInterval = setInterval(() => {
+      this.timer += 1;
+      this.updateTimerDisplay();
+    }, 1000);
+  }
+
+  stopTimer() {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+
+  updateTimerDisplay() {
+    const minutes = Math.floor(this.timer / 60);
+    const seconds = this.timer % 60;
+
+    const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
+      seconds
+    ).padStart(2, '0')}`;
+
+    const timerElement = document.querySelector('.timer-display');
+    if (timerElement) {
+      timerElement.textContent = `${formattedTime}`;
+    }
   }
 }
