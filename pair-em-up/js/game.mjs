@@ -24,6 +24,23 @@ export class Game {
         this.grid.push(String(i)[0]);
         this.grid.push(String(i)[1]);
       }
+    } else if (this.mode === 'random') {
+      const numbers = [];
+
+      for (let i = 1; i <= 9; i++) {
+        numbers.push(i);
+      }
+      for (let i = 11; i <= 19; i++) {
+        numbers.push(String(i)[0]);
+        numbers.push(String(i)[1]);
+      }
+
+      this.grid = this.shuffleArray(numbers);
+    } else if (this.mode === 'chaotic') {
+      for (let i = 0; i < 27; i++) {
+        const randomNum = Math.floor(Math.random() * 9) + 1;
+        this.grid.push(randomNum);
+      }
     }
   }
 
@@ -176,5 +193,17 @@ export class Game {
         cell.classList.remove('selected');
       }
     });
+  }
+
+  shuffleArray(array) {
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
   }
 }
