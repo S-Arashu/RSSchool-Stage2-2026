@@ -244,3 +244,44 @@ body {
 .menu-btn:active {
   transform: translateY(0);
 }
+
+.assists-panel {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.assist-btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #a8edea, #fed6e3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 24px;
+  text-align: center;
+}
+
+.assist-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.assist-btn:active {
+  transform: translateY(-1px);
+}
+
+.assist-label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #333;
+  margin-top: 5px;
+}
+
+.hint-btn {
+  background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+}
