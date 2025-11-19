@@ -113,7 +113,15 @@ export class Game {
       this.useHint();
     });
 
+    const revertBtn = createElement('button', ['assist-btn', 'revert-btn'], '');
+    revertBtn.innerHTML = '<br><span class="assist-label">Отмена</span>';
+    revertBtn.disabled = !this.assists.revert;
+    revertBtn.addEventListener('click', () => {
+      this.useRevert();
+    });
+
     panel.appendChild(hintBtn);
+    panel.appendChild(revertBtn);
 
     return panel;
   }
@@ -213,6 +221,17 @@ export class Game {
   }
 
   removePair(index1, index2, num1, num2) {
+    this.moveHistory.push({
+      index1: index1,
+      index2: index2,
+      num1: num1,
+      num2: num2,
+      score: this.score,
+    });
+
+    this.assists.revert = true;
+    this.updateAssistsPanel();
+
     if (+num1 === +num2) {
       if (+num1 === 5) {
         this.score += 3;
@@ -295,6 +314,10 @@ export class Game {
         cell.classList.add('empty');
         cell.textContent = '';
         cell.classList.remove('selected');
+      } else {
+        cell.classList.remove('empty');
+        cell.textContent = this.grid[index];
+        this.useHint();
       }
     });
   }
@@ -431,5 +454,34 @@ export class Game {
     }
 
     return true;
+  }
+
+  updateAssistsPanel() {
+    const revertBtn = document.querySelector('.revert-btn');
+    if (revertBtn) {
+      revertBtn.disabled = !this.assists.revert;
+    }
+  }
+
+  useRevert() {
+    if (this.moveHistory.length === 0) {
+      return;
+    }
+
+    if (!this.assists.revert) {
+      return;
+    }
+
+    const lastMove = this.moveHistory.pop();
+
+    this.grid[lastMove.index1] = lastMove.num1;
+    this.grid[lastMove.index2] = lastMove.num2;
+
+    this.score = lastMove.score;
+
+    this.assists.revert = false;
+
+    this.updateDisplay();
+    this.updateAssistsPanel();
   }
 }
