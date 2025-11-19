@@ -41,7 +41,7 @@ function createStartScreen() {
   appContainer.appendChild(authorLink);
   appContainer.appendChild(modesContainer);
 
-  document.body.appendChild(appContainer);
+  return appContainer;
 }
 
 function init() {
