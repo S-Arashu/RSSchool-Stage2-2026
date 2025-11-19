@@ -9,6 +9,15 @@ export class Game {
     this.selectedCells = [];
     this.timer = 0;
     this.timerInterval = null;
+    this.assists = {
+      hints: Infinity,
+      revert: false,
+      addNumbers: 10,
+      shuffle: 5,
+      eraser: 5,
+    };
+
+    this.moveHistory = [];
 
     this.generateGrid();
 
@@ -67,6 +76,8 @@ export class Game {
 
     const timerDisplay = createElement('div', ['timer-display'], '00:00');
 
+    const assistsContainer = this.createAssistsPanel();
+
     const gridContainer = this.createGridElement();
 
     const resetBtn = createElement('button', ['reset-btn'], 'Начать заново');
@@ -86,10 +97,35 @@ export class Game {
     gameContainer.appendChild(modeTitle);
     gameContainer.appendChild(scoreDisplay);
     gameContainer.appendChild(timerDisplay);
+    gameContainer.appendChild(assistsContainer);
     gameContainer.appendChild(gridContainer);
     gameContainer.appendChild(buttonsContainer);
 
     document.body.appendChild(gameContainer);
+  }
+
+  createAssistsPanel() {
+    const panel = createElement('div', ['assists-panel'], '');
+
+    const hintBtn = createElement('button', ['assist-btn', 'hint-btn'], '');
+    hintBtn.innerHTML = '<br><span class="assist-label">Подсказка</span>';
+    hintBtn.addEventListener('click', () => {
+      this.useHint();
+    });
+
+    panel.appendChild(hintBtn);
+
+    return panel;
+  }
+
+  useHint() {
+    const moves = this.findAvailableMoves();
+    const count = moves.length;
+    const hint = document.querySelector('.hint-btn');
+
+    const displayCount = count > 5 ? '5+' : count;
+
+    hint.innerText = displayCount;
   }
 
   resetGame() {
@@ -189,7 +225,7 @@ export class Game {
 
     this.grid[index1] = null;
     this.grid[index2] = null;
-
+    this.useHint();
     this.updateDisplay();
 
     this.selectedCells = [];
