@@ -6,6 +6,7 @@ export class Game {
     this.grid = [];
     this.score = 0;
     this.targetScore = 100;
+    this.selectedCells = [];
 
     this.generateGrid();
 
@@ -77,10 +78,103 @@ export class Game {
     const cells = document.querySelectorAll('.grid-cell');
     const cell = cells[index];
 
-    if (cell.classList.contains('selected')) {
+    const alreadySelectedIndex = this.selectedCells.indexOf(index);
+
+    if (alreadySelectedIndex !== -1) {
       cell.classList.remove('selected');
-    } else {
-      cell.classList.add('selected');
+      this.selectedCells.splice(alreadySelectedIndex, 1);
+      return;
     }
+
+    if (this.selectedCells.length >= 2) {
+      return;
+    }
+
+    cell.classList.add('selected');
+    this.selectedCells.push(index);
+
+    if (this.selectedCells.length === 2) {
+      setTimeout(() => {
+        this.checkPair();
+      }, 300);
+    }
+  }
+
+  checkPair() {
+    const [index1, index2] = this.selectedCells;
+    const num1 = this.grid[index1];
+    const num2 = this.grid[index2];
+
+    let isValid = false;
+
+    if (+num1 === +num2) {
+      isValid = true;
+    }
+
+    if (+num1 + +num2 === 10) {
+      isValid = true;
+    }
+
+    if (isValid) {
+      this.removePair(index1, index2, num1, num2);
+    } else {
+      this.invalidPair();
+    }
+  }
+
+  removePair(index1, index2, num1, num2) {
+    if (num1 === num2) {
+      if (num1 === 5) {
+        this.score += 3;
+      } else {
+        this.score += 1;
+      }
+    } else if (num1 + num2 === 10) {
+      this.score += 2;
+    }
+
+    this.grid[index1] = null;
+    this.grid[index2] = null;
+
+    this.updateDisplay();
+
+    this.selectedCells = [];
+
+    if (this.score >= this.targetScore) {
+      setTimeout(() => {
+        console.log(`ПОБЕДА! Ваш счёт: ${this.score}`);
+      }, 500);
+    }
+  }
+
+  invalidPair() {
+    const cells = document.querySelectorAll('.grid-cell');
+
+    this.selectedCells.forEach((index) => {
+      cells[index].classList.add('error');
+    });
+
+    setTimeout(() => {
+      this.selectedCells.forEach((index) => {
+        cells[index].classList.remove('selected', 'error');
+      });
+      this.selectedCells = [];
+    }, 500);
+  }
+
+  updateDisplay() {
+    const scoreDisplay = document.querySelector('.score-display');
+    if (scoreDisplay) {
+      scoreDisplay.textContent = `Счёт: ${this.score} / ${this.targetScore}`;
+    }
+
+    const cells = document.querySelectorAll('.grid-cell');
+    cells.forEach((cell, index) => {
+      if (this.grid[index] === null) {
+        cell.classList.add('empty');
+        cell.textContent = '';
+        cell.classList.remove('selected');
+      }
+    });
   }
 }

@@ -142,3 +142,32 @@ body {
   transform: scale(1.1);
   box-shadow: 0 8px 25px rgba(240, 147, 251, 0.5);
 }
+
+.grid-cell.error {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-10px);
+  }
+  75% {
+    transform: translateX(10px);
+  }
+}
+
+.grid-cell.empty {
+  background: #f0f0f0;
+  cursor: default;
+  pointer-events: none;
+}
+
+.grid-cell.empty:hover {
+  transform: none;
+  box-shadow: none;
+}
