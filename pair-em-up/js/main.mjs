@@ -1,8 +1,7 @@
 import { createElement } from './createElement.mjs';
+import { Game } from './game.mjs';
 
 function init() {
-  console.log('Приложение запущено!');
-
   const appContainer = createElement('div', ['app-container'], '');
 
   const title = createElement('h1', ['game-title'], "Pair 'em Up");
@@ -18,18 +17,21 @@ function init() {
     ['mode-btn', 'classic-btn'],
     'Classic Mode'
   );
+  classicBtn.addEventListener('click', () => startGame('classic'));
 
   const randomBtn = createElement(
     'button',
     ['mode-btn', 'random-btn'],
     'Random Mode'
   );
+  randomBtn.addEventListener('click', () => startGame('random'));
 
   const chaoticBtn = createElement(
     'button',
     ['mode-btn', 'chaotic-btn'],
     'Chaotic Mode'
   );
+  chaoticBtn.addEventListener('click', () => startGame('chaotic'));
 
   modesContainer.appendChild(classicBtn);
   modesContainer.appendChild(randomBtn);
@@ -40,6 +42,10 @@ function init() {
   appContainer.appendChild(modesContainer);
 
   document.body.appendChild(appContainer);
+}
+
+function startGame(mode) {
+  const game = new Game(mode);
 }
 
 document.addEventListener('DOMContentLoaded', init);
