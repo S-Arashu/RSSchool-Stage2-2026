@@ -13,7 +13,6 @@ body {
   align-items: center;
 }
 
-/* Контейнер */
 .app-container {
   background: white;
   padding: 40px;
@@ -43,4 +42,43 @@ body {
 .author-link:hover {
   text-decoration: underline;
   transform: scale(1.05);
+}
+
+.modes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.mode-btn {
+  padding: 15px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: white;
+}
+
+.mode-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.mode-btn:active {
+  transform: translateY(-1px);
+}
+
+.classic-btn {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.random-btn {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+}
+
+.chaotic-btn {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
 }
