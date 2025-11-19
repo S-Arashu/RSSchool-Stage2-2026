@@ -1,7 +1,7 @@
 import { createElement } from './createElement.mjs';
 import { Game } from './game.mjs';
 
-function init() {
+function createStartScreen() {
   const appContainer = createElement('div', ['app-container'], '');
 
   const title = createElement('h1', ['game-title'], "Pair 'em Up");
@@ -43,6 +43,14 @@ function init() {
 
   document.body.appendChild(appContainer);
 }
+
+function init() {
+  document.body.innerHTML = '';
+  const startScreen = createStartScreen();
+  document.body.appendChild(startScreen);
+}
+
+window.initStartScreen = init;
 
 function startGame(mode) {
   const game = new Game(mode);
