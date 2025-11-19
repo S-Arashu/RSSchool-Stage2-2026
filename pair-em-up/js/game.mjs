@@ -63,11 +63,26 @@ export class Game {
 
     const gridContainer = this.createGridElement();
 
+    const resetBtn = createElement('button', ['reset-btn'], 'Начать заново');
+    resetBtn.addEventListener('click', () => {
+      this.resetGame();
+    });
+
     gameContainer.appendChild(modeTitle);
     gameContainer.appendChild(scoreDisplay);
     gameContainer.appendChild(gridContainer);
+    gameContainer.appendChild(resetBtn);
 
     document.body.appendChild(gameContainer);
+  }
+
+  resetGame() {
+    this.score = 0;
+    this.selectedCells = [];
+
+    this.generateGrid();
+
+    this.showGameScreen();
   }
 
   createGridElement() {
