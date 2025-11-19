@@ -375,3 +375,7 @@ body {
 .revert-btn {
   background: linear-gradient(135deg, #a29bfe, #6c5ce7);
 }
+
+.shuffle-btn {
+  background: linear-gradient(135deg, #74b9ff, #0984e3);
+}
