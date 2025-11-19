@@ -285,3 +285,79 @@ body {
 .hint-btn {
   background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
 }
+
+@media (max-width: 768px) {
+  .app-container,
+  .game-container {
+    padding: 25px 15px;
+  }
+
+  .game-title {
+    font-size: 36px;
+  }
+
+  .grid-cell {
+    font-size: 18px;
+  }
+
+  .mode-btn {
+    padding: 12px 20px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-container,
+  .game-container {
+    padding: 20px 10px;
+    width: 95%;
+  }
+
+  .game-title {
+    font-size: 28px;
+  }
+
+  .score-display,
+  .timer-display {
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .grid-container {
+    gap: 5px;
+  }
+
+  .grid-cell {
+    font-size: 16px;
+    border-radius: 5px;
+  }
+
+  .assist-btn {
+    min-width: 70px;
+    padding: 10px 5px;
+    font-size: 20px;
+  }
+
+  .assist-label {
+    font-size: 10px;
+  }
+
+  .buttons-container {
+    flex-direction: column;
+  }
+
+  .reset-btn,
+  .menu-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .grid-cell {
+    font-size: 14px;
+  }
+
+  .game-title {
+    font-size: 24px;
+  }
+}
