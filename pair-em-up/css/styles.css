@@ -136,3 +136,9 @@ body {
   transform: scale(1.05);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
+
+.grid-cell.selected {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(240, 147, 251, 0.5);
+}

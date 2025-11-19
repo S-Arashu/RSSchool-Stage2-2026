@@ -59,9 +59,28 @@ export class Game {
       const cell = createElement('div', ['grid-cell'], number);
       cell.dataset.index = index;
 
+      cell.addEventListener('click', () => {
+        this.handleCellClick(index);
+      });
+
       gridContainer.appendChild(cell);
     });
 
     return gridContainer;
+  }
+
+  handleCellClick(index) {
+    if (this.grid[index] === null) {
+      return;
+    }
+
+    const cells = document.querySelectorAll('.grid-cell');
+    const cell = cells[index];
+
+    if (cell.classList.contains('selected')) {
+      cell.classList.remove('selected');
+    } else {
+      cell.classList.add('selected');
+    }
   }
 }
