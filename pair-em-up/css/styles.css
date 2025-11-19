@@ -6,7 +6,7 @@
 
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cbea66 0%, #4ba2a2 100%);
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -29,4 +29,18 @@ body {
   color: #667eea;
   margin-bottom: 20px;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.author-link {
+  display: inline-block;
+  color: #764ba2;
+  text-decoration: none;
+  margin-bottom: 30px;
+  font-size: 18px;
+  transition: all 0.3s ease;
+}
+
+.author-link:hover {
+  text-decoration: underline;
+  transform: scale(1.05);
 }
