@@ -20,6 +20,7 @@ export class Game {
     this.moveHistory = [];
 
     this.eraserMode = false;
+    this.nextNumber = 20;
 
     this.generateGrid();
 
@@ -109,6 +110,13 @@ export class Game {
   createAssistsPanel() {
     const panel = createElement('div', ['assists-panel'], '');
 
+    const addBtn = createElement('button', ['assist-btn', 'add-btn'], '');
+    addBtn.innerHTML = `<br><span class="assist-label">Добавить (${this.assists.addNumbers})</span>`;
+    addBtn.disabled = this.assists.addNumbers === 0;
+    addBtn.addEventListener('click', () => {
+      this.useAddNumbers();
+    });
+
     const hintBtn = createElement('button', ['assist-btn', 'hint-btn'], '');
     hintBtn.innerHTML = '<br><span class="assist-label">Подсказка</span>';
     hintBtn.addEventListener('click', () => {
@@ -140,6 +148,7 @@ export class Game {
       this.useEraser();
     });
 
+    panel.appendChild(addBtn);
     panel.appendChild(hintBtn);
     panel.appendChild(revertBtn);
     panel.appendChild(shuffleBtn);
@@ -183,6 +192,11 @@ export class Game {
       cell.addEventListener('click', () => {
         this.handleCellClick(index);
       });
+
+      if (number === null) {
+        cell.classList.add('empty');
+        cell.textContent = '';
+      }
 
       gridContainer.appendChild(cell);
     });
@@ -335,19 +349,42 @@ export class Game {
       scoreDisplay.textContent = `Счёт: ${this.score} / ${this.targetScore}`;
     }
 
+    const gridContainer = document.querySelector('.grid-container');
     const cells = document.querySelectorAll('.grid-cell');
-    cells.forEach((cell, index) => {
-      if (this.grid[index] === null) {
-        cell.classList.add('empty');
-        cell.textContent = '';
-        cell.classList.remove('selected');
-      } else {
-        cell.classList.remove('empty');
-        cell.textContent = this.grid[index];
-        this.useHint();
-      }
-    });
+
+    if (cells.length !== this.grid.length) {
+      gridContainer.innerHTML = '';
+
+      this.grid.forEach((number, index) => {
+        const cell = createElement('div', ['grid-cell'], number);
+        cell.dataset.index = index;
+
+        cell.addEventListener('click', () => {
+          this.handleCellClick(index);
+        });
+
+        if (number === null) {
+          cell.classList.add('empty');
+          cell.textContent = '';
+        }
+
+        gridContainer.appendChild(cell);
+      });
+    } else {
+      cells.forEach((cell, index) => {
+        if (this.grid[index] === null) {
+          cell.classList.add('empty');
+          cell.textContent = '';
+          cell.classList.remove('selected');
+        } else {
+          cell.classList.remove('empty');
+          cell.textContent = this.grid[index];
+        }
+      });
+    }
+
     this.updateAssistsPanel();
+    this.useHint();
   }
 
   shuffleArray(array) {
@@ -485,6 +522,14 @@ export class Game {
   }
 
   updateAssistsPanel() {
+    const addBtn = document.querySelector('.add-btn');
+    if (addBtn) {
+      addBtn.disabled = this.assists.addNumbers === 0;
+      addBtn.querySelector(
+        '.assist-label'
+      ).textContent = `Добавить (${this.assists.addNumbers})`;
+    }
+
     const revertBtn = document.querySelector('.revert-btn');
     if (revertBtn) {
       revertBtn.disabled = !this.assists.revert;
@@ -587,5 +632,84 @@ export class Game {
     setTimeout(() => {
       this.checkGameOver();
     }, 100);
+  }
+
+  useAddNumbers() {
+    if (this.assists.addNumbers === 0) {
+      return;
+    }
+
+    const maxCells = 50 * 9;
+    if (this.grid.length >= maxCells) {
+      return;
+    }
+
+    const remainingNumbers = [];
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.grid[i] !== null) {
+        remainingNumbers.push(this.grid[i]);
+      }
+    }
+
+    const count = remainingNumbers.length;
+
+    if (count === 0) {
+      return;
+    }
+
+    if (this.mode === 'classic') {
+      this.addClassicNumbers(count);
+    } else if (this.mode === 'random') {
+      this.addRandomNumbers(count);
+    } else if (this.mode === 'chaotic') {
+      this.addChaoticNumbers(count);
+    }
+
+    this.assists.addNumbers--;
+
+    this.updateDisplay();
+  }
+
+  addClassicNumbers(count) {
+    for (let i = 0; i < count; i++) {
+      let num = this.nextNumber;
+
+      if (num <= 9) {
+        this.grid.push(num);
+      } else {
+        if (num % 10 === 0) {
+          num++;
+        }
+        const digits = String(num).split('');
+        digits.forEach((digit) => {
+          this.grid.push(digit);
+        });
+      }
+
+      this.nextNumber = num + 1;
+
+      if (this.grid.length >= 27 + count) break;
+    }
+  }
+
+  addRandomNumbers(count) {
+    const numbers = [];
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.grid[i] !== null) {
+        numbers.push(this.grid[i]);
+      }
+    }
+
+    const shuffled = this.shuffleArray(numbers);
+    for (let i = 0; i < count && i < shuffled.length; i++) {
+      this.grid.push(shuffled[i]);
+    }
+  }
+
+  addChaoticNumbers(count) {
+    for (let i = 0; i < count; i++) {
+      const randomNum = Math.floor(Math.random() * 9) + 1;
+      this.grid.push(randomNum);
+    }
   }
 }
