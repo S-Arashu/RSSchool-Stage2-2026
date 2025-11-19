@@ -120,8 +120,20 @@ export class Game {
       this.useRevert();
     });
 
+    const shuffleBtn = createElement(
+      'button',
+      ['assist-btn', 'shuffle-btn'],
+      ''
+    );
+    shuffleBtn.innerHTML = `<br><span class="assist-label">Shuffle (${this.assists.shuffle})</span>`;
+    shuffleBtn.disabled = this.assists.shuffle === 0;
+    shuffleBtn.addEventListener('click', () => {
+      this.useShuffle();
+    });
+
     panel.appendChild(hintBtn);
     panel.appendChild(revertBtn);
+    panel.appendChild(shuffleBtn);
 
     return panel;
   }
@@ -320,6 +332,7 @@ export class Game {
         this.useHint();
       }
     });
+    this.updateAssistsPanel();
   }
 
   shuffleArray(array) {
@@ -461,6 +474,14 @@ export class Game {
     if (revertBtn) {
       revertBtn.disabled = !this.assists.revert;
     }
+
+    const shuffleBtn = document.querySelector('.shuffle-btn');
+    if (shuffleBtn) {
+      shuffleBtn.disabled = this.assists.shuffle === 0;
+      shuffleBtn.querySelector(
+        '.assist-label'
+      ).textContent = `Shuffle (${this.assists.shuffle})`;
+    }
   }
 
   useRevert() {
@@ -480,6 +501,34 @@ export class Game {
     this.score = lastMove.score;
 
     this.assists.revert = false;
+
+    this.updateDisplay();
+    this.updateAssistsPanel();
+  }
+
+  useShuffle() {
+    if (this.assists.shuffle === 0) {
+      return;
+    }
+
+    const numbers = [];
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.grid[i] !== null) {
+        numbers.push(this.grid[i]);
+      }
+    }
+
+    const shuffled = this.shuffleArray(numbers);
+
+    let shuffledIndex = 0;
+    for (let i = 0; i < this.grid.length; i++) {
+      if (this.grid[i] !== null) {
+        this.grid[i] = shuffled[shuffledIndex];
+        shuffledIndex++;
+      }
+    }
+
+    this.assists.shuffle--;
 
     this.updateDisplay();
     this.updateAssistsPanel();
