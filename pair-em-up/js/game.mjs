@@ -19,6 +19,8 @@ export class Game {
 
     this.moveHistory = [];
 
+    this.eraserMode = false;
+
     this.generateGrid();
 
     this.showGameScreen();
@@ -131,9 +133,17 @@ export class Game {
       this.useShuffle();
     });
 
+    const eraserBtn = createElement('button', ['assist-btn', 'eraser-btn'], '');
+    eraserBtn.innerHTML = `<br><span class="assist-label">Ластик (${this.assists.eraser})</span>`;
+    eraserBtn.disabled = this.assists.eraser === 0;
+    eraserBtn.addEventListener('click', () => {
+      this.useEraser();
+    });
+
     panel.appendChild(hintBtn);
     panel.appendChild(revertBtn);
     panel.appendChild(shuffleBtn);
+    panel.appendChild(eraserBtn);
 
     return panel;
   }
@@ -182,6 +192,11 @@ export class Game {
 
   handleCellClick(index) {
     if (this.grid[index] === null) {
+      return;
+    }
+
+    if (this.eraserMode) {
+      this.eraseCell(index);
       return;
     }
 
@@ -482,6 +497,14 @@ export class Game {
         '.assist-label'
       ).textContent = `Shuffle (${this.assists.shuffle})`;
     }
+
+    const eraserBtn = document.querySelector('.eraser-btn');
+    if (eraserBtn) {
+      eraserBtn.disabled = this.assists.eraser === 0;
+      eraserBtn.querySelector(
+        '.assist-label'
+      ).textContent = `Ластик (${this.assists.eraser})`;
+    }
   }
 
   useRevert() {
@@ -532,5 +555,37 @@ export class Game {
 
     this.updateDisplay();
     this.updateAssistsPanel();
+  }
+
+  useEraser() {
+    if (this.assists.eraser === 0) {
+      return;
+    }
+
+    this.eraserMode = true;
+
+    const cells = document.querySelectorAll('.grid-cell:not(.empty)');
+    cells.forEach((cell) => {
+      cell.classList.add('eraser-mode');
+    });
+  }
+
+  eraseCell(index) {
+    this.grid[index] = null;
+
+    this.assists.eraser--;
+
+    this.eraserMode = false;
+
+    const cells = document.querySelectorAll('.grid-cell');
+    cells.forEach((cell) => {
+      cell.classList.remove('eraser-mode');
+    });
+
+    this.updateDisplay();
+
+    setTimeout(() => {
+      this.checkGameOver();
+    }, 100);
   }
 }

@@ -379,3 +379,22 @@ body {
 .shuffle-btn {
   background: linear-gradient(135deg, #74b9ff, #0984e3);
 }
+
+.eraser-btn {
+  background: linear-gradient(135deg, #fd79a8, #e84393);
+}
+
+.grid-cell.eraser-mode {
+  cursor: crosshair;
+  animation: eraser-pulse 1s infinite;
+}
+
+@keyframes eraser-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(253, 121, 168, 0.8);
+  }
+}
