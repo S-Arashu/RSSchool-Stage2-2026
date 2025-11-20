@@ -1,5 +1,7 @@
 import { createElement } from './createElement.mjs';
 import { Game } from './game.mjs';
+import { hasSavedGame } from './storage.mjs';
+import { loadGameState } from './storage.mjs';
 
 function createStartScreen() {
   const appContainer = createElement('div', ['app-container'], '');
@@ -37,9 +39,24 @@ function createStartScreen() {
   modesContainer.appendChild(randomBtn);
   modesContainer.appendChild(chaoticBtn);
 
+  const continueBtn = createElement(
+    'button',
+    ['continue-btn'],
+    'Продолжить игру'
+  );
+
+  if (hasSavedGame()) {
+    continueBtn.style.display = 'block';
+  } else {
+    continueBtn.style.display = 'none';
+  }
+
+  continueBtn.addEventListener('click', () => continueGame());
+
   appContainer.appendChild(title);
   appContainer.appendChild(authorLink);
   appContainer.appendChild(modesContainer);
+  appContainer.appendChild(continueBtn);
 
   return appContainer;
 }
@@ -54,6 +71,20 @@ window.initStartScreen = init;
 
 function startGame(mode) {
   const game = new Game(mode);
+}
+
+function continueGame() {
+  console.log('Загрузка сохранённой игры...');
+
+  const savedState = loadGameState();
+
+  if (!savedState) {
+    console.log('Не удалось загрузить игру!');
+    return;
+  }
+
+  const game = new Game(savedState.mode);
+  game.loadFromState(savedState);
 }
 
 document.addEventListener('DOMContentLoaded', init);
