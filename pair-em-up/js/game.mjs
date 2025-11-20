@@ -1,4 +1,6 @@
 import { createElement } from './createElement.mjs';
+import { saveGameState } from './storage.mjs';
+import { deleteSavedGame } from './storage.mjs';
 
 export class Game {
   constructor(mode) {
@@ -27,6 +29,10 @@ export class Game {
     this.showGameScreen();
 
     this.startTimer();
+
+    window.addEventListener('beforeunload', () => {
+      this.saveGame();
+    });
   }
 
   generateGrid() {
@@ -88,12 +94,18 @@ export class Game {
       this.resetGame();
     });
 
+    const saveBtn = createElement('button', ['save-btn'], 'Сохранить');
+    saveBtn.addEventListener('click', () => {
+      this.saveGame();
+    });
+
     const menuBtn = createElement('button', ['menu-btn'], 'В меню');
     menuBtn.addEventListener('click', () => {
       this.backToMenu();
     });
 
     const buttonsContainer = createElement('div', ['buttons-container'], '');
+    buttonsContainer.appendChild(saveBtn);
     buttonsContainer.appendChild(resetBtn);
     buttonsContainer.appendChild(menuBtn);
 
@@ -293,6 +305,8 @@ export class Game {
     if (this.score >= this.targetScore) {
       this.stopTimer();
 
+      deleteSavedGame();
+
       setTimeout(() => {
         console.log(`ПОБЕДА! Ваш счёт: ${this.score}`);
       }, 500);
@@ -306,15 +320,25 @@ export class Game {
   checkGameOver() {
     const availableMoves = this.findAvailableMoves();
 
+    const maxCells = 50 * 9;
+    if (this.grid.length >= maxCells) {
+      this.stopTimer();
+
+      deleteSavedGame();
+
+      setTimeout(() => {
+        console.log('Игра окончена!');
+      }, 300);
+      return;
+    }
+
     if (availableMoves.length === 0) {
       this.stopTimer();
 
+      deleteSavedGame();
+
       setTimeout(() => {
-        console.log(
-          `Игра окончена!\n\nНет доступных ходов.\nВаш счёт: ${
-            this.score
-          }\nВремя: ${this.getFormattedTime()}`
-        );
+        console.log('Игра окончена!');
       }, 300);
     }
   }
@@ -711,5 +735,46 @@ export class Game {
       const randomNum = Math.floor(Math.random() * 9) + 1;
       this.grid.push(randomNum);
     }
+  }
+
+  saveGame() {
+    const gameState = {
+      mode: this.mode,
+      grid: this.grid,
+      score: this.score,
+      timer: this.timer,
+      selectedCells: this.selectedCells,
+      assists: this.assists,
+      moveHistory: this.moveHistory,
+      eraserMode: this.eraserMode,
+      nextNumber: this.nextNumber,
+    };
+
+    const success = saveGameState(gameState);
+
+    if (success) {
+      console.log('Игра сохранена!');
+    } else {
+      console.log('Ошибка сохранения!');
+    }
+  }
+
+  loadFromState(savedState) {
+    this.stopTimer();
+
+    this.grid = savedState.grid;
+    this.score = savedState.score;
+    this.timer = savedState.timer;
+    this.selectedCells = savedState.selectedCells || [];
+    this.assists = savedState.assists;
+    this.moveHistory = savedState.moveHistory || [];
+    this.eraserMode = savedState.eraserMode || false;
+    this.nextNumber = savedState.nextNumber || 20;
+
+    this.showGameScreen();
+
+    this.startTimer();
+
+    this.updateDisplay();
   }
 }
