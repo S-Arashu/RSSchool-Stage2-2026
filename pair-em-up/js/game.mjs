@@ -72,6 +72,18 @@ export class Game {
 
     const gameContainer = createElement('div', ['game-container'], '');
 
+    const settingsIconBtn = createElement(
+      'button',
+      ['settings-icon-btn'],
+      '⚙️'
+    );
+    settingsIconBtn.addEventListener('click', () => {
+      if (window.openSettings) {
+        window.openSettings();
+      }
+    });
+    gameContainer.appendChild(settingsIconBtn);
+
     const modeTitle = createElement(
       'h2',
       ['mode-title'],
