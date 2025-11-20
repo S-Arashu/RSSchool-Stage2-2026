@@ -1,6 +1,7 @@
 import { createElement } from './createElement.mjs';
 import { saveGameState } from './storage.mjs';
 import { deleteSavedGame } from './storage.mjs';
+import { audioManager } from './audio.mjs';
 
 export class Game {
   constructor(mode) {
@@ -234,6 +235,7 @@ export class Game {
     if (alreadySelectedIndex !== -1) {
       cell.classList.remove('selected');
       this.selectedCells.splice(alreadySelectedIndex, 1);
+      audioManager.play('select');
       return;
     }
 
@@ -243,6 +245,7 @@ export class Game {
 
     cell.classList.add('selected');
     this.selectedCells.push(index);
+    audioManager.play('select');
 
     if (this.selectedCells.length === 2) {
       setTimeout(() => {
@@ -267,8 +270,10 @@ export class Game {
     }
 
     if (isValid) {
+      audioManager.play('success');
       this.removePair(index1, index2, num1, num2);
     } else {
+      audioManager.play('error');
       this.invalidPair();
     }
   }
@@ -306,6 +311,7 @@ export class Game {
       this.stopTimer();
 
       deleteSavedGame();
+      audioManager.play('win');
 
       setTimeout(() => {
         console.log(`ПОБЕДА! Ваш счёт: ${this.score}`);
@@ -325,6 +331,7 @@ export class Game {
       this.stopTimer();
 
       deleteSavedGame();
+      audioManager.play('lose');
 
       setTimeout(() => {
         console.log('Игра окончена!');
@@ -336,6 +343,7 @@ export class Game {
       this.stopTimer();
 
       deleteSavedGame();
+      audioManager.play('lose');
 
       setTimeout(() => {
         console.log('Игра окончена!');
@@ -602,6 +610,8 @@ export class Game {
     if (this.assists.shuffle === 0) {
       return;
     }
+
+    audioManager.play('shuffle');
 
     const numbers = [];
     for (let i = 0; i < this.grid.length; i++) {
