@@ -1,3 +1,5 @@
+import { audioManager } from './audio.mjs';
+
 const GAME_KEY = 'pairEmUp_savedGame';
 
 export const saveGameState = function (gameState) {
@@ -34,4 +36,41 @@ export const deleteSavedGame = function () {
 
 export const hasSavedGame = function () {
   return localStorage.getItem(GAME_KEY) !== null;
+};
+
+const SETTINGS_KEY = 'pairEmUp_settings';
+
+export const saveSettings = function () {
+  const settings = {
+    soundEnabled: audioManager.isEnabled(),
+    darkTheme: document.body.classList.contains('dark-theme'),
+  };
+
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    console.log('Настройки сохранены:', settings);
+  } catch (error) {
+    console.error('Ошибка сохранения настроек:', error);
+  }
+};
+
+export const loadSettings = function () {
+  try {
+    const json = localStorage.getItem(SETTINGS_KEY);
+    if (json) {
+      const settings = JSON.parse(json);
+
+      audioManager.setEnabled(settings.soundEnabled);
+
+      if (settings.darkTheme) {
+        document.body.classList.add('dark-theme');
+      }
+
+      return settings;
+    }
+  } catch (error) {
+    console.error('Ошибка загрузки настроек:', error);
+  }
+
+  return null;
 };
