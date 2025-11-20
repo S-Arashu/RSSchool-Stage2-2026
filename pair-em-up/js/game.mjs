@@ -2,6 +2,7 @@ import { createElement } from './createElement.mjs';
 import { saveGameState } from './storage.mjs';
 import { deleteSavedGame } from './storage.mjs';
 import { audioManager } from './audio.mjs';
+import { saveGameResult } from './storage.mjs';
 
 export class Game {
   constructor(mode) {
@@ -24,6 +25,7 @@ export class Game {
 
     this.eraserMode = false;
     this.nextNumber = 20;
+    this.movesCount = 0;
 
     this.generateGrid();
 
@@ -301,6 +303,7 @@ export class Game {
 
     this.assists.revert = true;
     this.updateAssistsPanel();
+    this.movesCount++;
 
     if (+num1 === +num2) {
       if (+num1 === 5) {
@@ -325,6 +328,14 @@ export class Game {
       deleteSavedGame();
       audioManager.play('win');
 
+      saveGameResult({
+        mode: this.mode,
+        score: this.score,
+        time: this.timer,
+        won: true,
+        moves: this.movesCount,
+      });
+
       setTimeout(() => {
         console.log(`ПОБЕДА! Ваш счёт: ${this.score}`);
       }, 500);
@@ -345,6 +356,14 @@ export class Game {
       deleteSavedGame();
       audioManager.play('lose');
 
+      saveGameResult({
+        mode: this.mode,
+        score: this.score,
+        time: this.timer,
+        won: false,
+        moves: this.movesCount,
+      });
+
       setTimeout(() => {
         console.log('Игра окончена!');
       }, 300);
@@ -356,6 +375,13 @@ export class Game {
 
       deleteSavedGame();
       audioManager.play('lose');
+      saveGameResult({
+        mode: this.mode,
+        score: this.score,
+        time: this.timer,
+        won: false,
+        moves: this.movesCount,
+      });
 
       setTimeout(() => {
         console.log('Игра окончена!');

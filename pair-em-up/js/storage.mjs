@@ -74,3 +74,55 @@ export const loadSettings = function () {
 
   return null;
 };
+
+const RESULTS_KEY = 'pairEmUp_results';
+
+export const saveGameResult = function (result) {
+  try {
+    let results = loadGameResults() || [];
+
+    results.push({
+      mode: result.mode,
+      score: result.score,
+      time: result.time,
+      won: result.won,
+      moves: result.moves,
+      date: new Date().toISOString(),
+    });
+
+    results.sort((a, b) => a.time - b.time);
+
+    results = results.slice(0, 5);
+
+    localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+
+    return true;
+  } catch (error) {
+    console.error('Ошибка сохранения результата:', error);
+    return false;
+  }
+};
+
+export const loadGameResults = function () {
+  try {
+    const json = localStorage.getItem(RESULTS_KEY);
+    if (json) {
+      const results = JSON.parse(json);
+      return results;
+    }
+  } catch (error) {
+    console.error('Ошибка загрузки результатов:', error);
+  }
+
+  return [];
+};
+
+export const clearGameResults = function () {
+  try {
+    localStorage.removeItem(RESULTS_KEY);
+    return true;
+  } catch (error) {
+    console.error('Ошибка очистки результатов:', error);
+    return false;
+  }
+};
