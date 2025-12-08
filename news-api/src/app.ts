@@ -1,9 +1,5 @@
 import AppController from './controller/controller';
-import {
-  AppView,
-  type NewsResponse,
-  type SourcesResponse,
-} from './view/appView';
+import { AppView, NewsResponse, SourcesResponse } from './view/appView';
 
 class App {
   private controller: AppController;
@@ -14,18 +10,21 @@ class App {
     this.view = new AppView();
   }
 
-  public start(): void {
+  start(): void {
     const sourcesElement = document.querySelector<HTMLElement>('.sources');
     if (sourcesElement) {
-      sourcesElement.addEventListener('click', (e: MouseEvent): void => {
-        this.controller.getNews(e, (data: NewsResponse): void => {
+      sourcesElement.addEventListener('click', (e: MouseEvent) => {
+        this.controller.getNews(e, (data: NewsResponse) => {
           this.view.drawNews(data);
         });
       });
     }
 
-    this.controller.getSources((data: SourcesResponse): void => {
+    this.controller.getSources((data: SourcesResponse) => {
       this.view.drawSources(data);
+      this.controller.getDefaultNews((data: NewsResponse) => {
+        this.view.drawNews(data);
+      });
     });
   }
 }

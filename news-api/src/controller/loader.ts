@@ -62,7 +62,7 @@ class Loader {
         callback(data);
       })
       .catch((err: unknown): void => {
-        console.error(err instanceof Error ? err : new Error(String(err))); // safe cast
+        console.error(err instanceof Error ? err : new Error(String(err)));
       });
   }
 }

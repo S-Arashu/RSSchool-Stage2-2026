@@ -1,42 +1,57 @@
 import AppLoader from './appLoader';
-import type { NewsResponse, SourcesResponse } from '../view/appView.ts';
+import { NewsResponse, SourcesResponse } from '../view/appView';
 
 class AppController extends AppLoader {
-  public getSources(callback: (data: SourcesResponse) => void): void {
+  getSources(callback: (data: SourcesResponse) => void): void {
     super.getResp<SourcesResponse>(
       {
-        endpoint: 'sources',
+        endpoint: 'mocks/sources',
       },
-      callback
+      (data) => {
+        console.log('Loaded sources:', data);
+        callback(data);
+      }
     );
   }
 
-  public getNews(e: MouseEvent, callback: (data: NewsResponse) => void): void {
+  getNews(e: MouseEvent, callback: (data: NewsResponse) => void): void {
     let target = e.target as HTMLElement | null;
     const newsContainer = e.currentTarget as HTMLElement;
 
     while (target !== newsContainer) {
       if (target?.classList.contains('source__item')) {
-        const sourceId: string | null = target.getAttribute('data-source-id');
-        const currentSource: string | null =
-          newsContainer.getAttribute('data-source');
-
-        if (currentSource !== sourceId && sourceId !== null) {
-          newsContainer.setAttribute('data-source', sourceId);
+        const sourceId = target.getAttribute('data-source-id');
+        if (newsContainer.getAttribute('data-source') !== sourceId) {
+          newsContainer.setAttribute('data-source', sourceId ?? '');
           super.getResp<NewsResponse>(
             {
               endpoint: 'everything',
               options: {
-                sources: sourceId,
+                sources: sourceId ?? '',
               },
             },
-            callback
+            (data) => {
+              console.log('Loaded news for source:', sourceId, data);
+              callback(data);
+            }
           );
         }
         return;
       }
       target = target?.parentElement ?? null;
     }
+  }
+
+  getDefaultNews(callback: (data: NewsResponse) => void): void {
+    super.getResp<NewsResponse>(
+      {
+        endpoint: 'mocks/everything',
+      },
+      (data) => {
+        console.log('Loaded default news:', data);
+        callback(data);
+      }
+    );
   }
 }
 
