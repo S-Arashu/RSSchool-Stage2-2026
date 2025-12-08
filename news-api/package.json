@@ -1,19 +1,30 @@
 {
   "name": "news-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "News API TypeScript application",
   "license": "ISC",
   "author": "Anastasiya Yelfimova",
-  "type": "commonjs",
-  "main": "index.js",
+  "type": "module",
+  "main": "dist/bundle.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "lint:fix": "eslint 'src/**/*.{ts,tsx}' --fix",
-    "build": "webpack --config webpack.config.js"
+    "build": "webpack --config webpack.config.mjs --mode production",
+    "start": "webpack serve --config webpack.config.mjs --open"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.0.0",
+    "css-loader": "^7.1.2",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "html-webpack-plugin": "^5.6.0",
+    "jiti": "^2.6.1",
+    "style-loader": "^4.0.0",
     "ts-loader": "^9.5.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1",
     "webpack": "^5.103.0",
     "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^5.2.2"
