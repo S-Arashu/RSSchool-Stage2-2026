@@ -1,3 +1,15 @@
+enum HttpMethod {
+  GET = 'GET',
+  POST = 'POST',
+  PUT = 'PUT',
+  DELETE = 'DELETE',
+}
+
+enum HttpStatus {
+  UNAUTHORIZED = 401,
+  NOT_FOUND = 404,
+}
+
 type Callback<T> = (data: T) => void;
 
 type LoaderOptions = Record<string, string | number | boolean>;
@@ -22,12 +34,15 @@ class Loader {
       console.error('No callback for GET response');
     }
   ): void {
-    this.load<T>('GET', endpoint, callback, options);
+    this.load<T>(HttpMethod.GET, endpoint, callback, options);
   }
 
   private errorHandler(res: Response): Response {
     if (!res.ok) {
-      if (res.status === 401 || res.status === 404) {
+      if (
+        res.status === (HttpStatus.UNAUTHORIZED as number) ||
+        res.status === (HttpStatus.NOT_FOUND as number)
+      ) {
         console.log(
           `Sorry, but there is ${String(res.status)} error: ${res.statusText}`
         );
@@ -50,7 +65,7 @@ class Loader {
   }
 
   private load<T>(
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    method: HttpMethod,
     endpoint: string,
     callback: Callback<T>,
     options: LoaderOptions = {}
