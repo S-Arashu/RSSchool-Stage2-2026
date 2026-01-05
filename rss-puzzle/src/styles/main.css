@@ -2,6 +2,7 @@
 @import "./login.css";
 @import "./start-screen.css";
 @import "./main-screen.css";
+@import "./game-screen.css";
 
 *,
 *::before,
