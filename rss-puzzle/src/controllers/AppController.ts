@@ -17,7 +17,11 @@ export class AppController {
   }
 
   public init(): void {
-    this.showLoginScreen();
+    if (this.userModel.isLoggedIn()) {
+      this.showMainScreen();
+    } else {
+      this.showLoginScreen();
+    }
   }
 
   private showLoginScreen(): void {
