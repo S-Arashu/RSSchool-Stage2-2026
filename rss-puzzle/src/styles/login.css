@@ -56,6 +56,20 @@
   border-color: var(--color-border-focus);
 }
 
+.form-input.error {
+  border-color: var(--color-border-error);
+}
+
+.form-input.error:focus {
+  border-color: var(--color-border-error);
+}
+
+.form-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+  min-height: 1.25rem;
+}
+
 .login-button {
   padding: var(--spacing-md) var(--spacing-xl);
   background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
