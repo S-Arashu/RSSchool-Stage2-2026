@@ -1,10 +1,17 @@
+import { GameModel } from '../models/GameModel';
 import { UserModel } from '../models/UserModel';
+import { DataService } from '../services/DataService';
+import { GameView } from '../views/GameView';
 import { LoginView } from '../views/LoginView';
 import { MainView } from '../views/MainView';
 import { StartView } from '../views/StartView';
 
 export class AppController {
   private readonly userModel: UserModel;
+
+  private readonly dataService: DataService;
+
+  private gameModel: GameModel | null = null;
 
   private readonly appContainer: HTMLElement;
 
@@ -14,9 +21,12 @@ export class AppController {
 
   private mainView: MainView | null = null;
 
+  private gameView: GameView | null = null;
+
   constructor(appContainer: HTMLElement) {
     this.appContainer = appContainer;
     this.userModel = new UserModel();
+    this.dataService = new DataService();
   }
 
   public init(): void {
@@ -37,16 +47,16 @@ export class AppController {
     this.loginView.render();
   }
 
-  private showMainScreen(): void {
-    this.destroyAllViews();
+  // private showMainScreen(): void {
+  //   this.destroyAllViews();
 
-    this.mainView = new MainView(this.appContainer);
-    this.mainView.setUserName(this.userModel.getFullName());
-    this.mainView.onLogout(() => {
-      this.handleLogout();
-    });
-    this.mainView.render();
-  }
+  //   this.mainView = new MainView(this.appContainer);
+  //   this.mainView.setUserName(this.userModel.getFullName());
+  //   this.mainView.onLogout(() => {
+  //     this.handleLogout();
+  //   });
+  //   this.mainView.render();
+  // }
 
   private handleLogout(): void {
     this.userModel.logout();
@@ -73,7 +83,45 @@ export class AppController {
   }
 
   private handleStart(): void {
-    this.showMainScreen();
+    this.showGameScreen();
+  }
+
+  private async showGameScreen(): Promise<void> {
+    this.destroyAllViews();
+
+    const levelData = await this.dataService.loadLevel(1);
+
+    if (levelData.rounds.length > 0) {
+      const round = levelData.rounds[0];
+      if (round) this.gameModel = new GameModel(round);
+      this.gameModel = new GameModel(levelData.rounds[0]!);
+    } else {
+      throw new Error('No rounds available');
+    }
+
+    this.gameView = new GameView(this.appContainer);
+    this.gameView.setUserName(this.userModel.getFullName());
+    this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+    this.gameView.onLogout(() => {
+      this.handleLogout();
+    });
+    this.gameView.onWordClick((word: string, isFromResult: boolean) => {
+      this.handleWordClick(word, isFromResult);
+    });
+    this.gameView.render();
+  }
+
+  private handleWordClick(word: string, isFromResult: boolean): void {
+    if (!this.gameModel || !this.gameView) return;
+
+    if (isFromResult) {
+      this.gameModel.moveWordToSource(word);
+    } else {
+      this.gameModel.moveWordToResult(word);
+    }
+
+    this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+    this.gameView.render();
   }
 
   private destroyAllViews(): void {
@@ -88,6 +136,10 @@ export class AppController {
     if (this.mainView) {
       this.mainView.destroy();
       this.mainView = null;
+    }
+    if (this.gameView) {
+      this.gameView.destroy();
+      this.gameView = null;
     }
   }
 }
