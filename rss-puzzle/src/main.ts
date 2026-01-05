@@ -1,3 +1,5 @@
-import './style.css';
+import { App } from './app/App';
+import './styles/main.css';
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `Hi app`;
+const app = new App();
+app.start();
