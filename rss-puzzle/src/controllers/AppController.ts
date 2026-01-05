@@ -47,16 +47,16 @@ export class AppController {
     this.loginView.render();
   }
 
-  // private showMainScreen(): void {
-  //   this.destroyAllViews();
+  private showMainScreen(): void {
+    this.destroyAllViews();
 
-  //   this.mainView = new MainView(this.appContainer);
-  //   this.mainView.setUserName(this.userModel.getFullName());
-  //   this.mainView.onLogout(() => {
-  //     this.handleLogout();
-  //   });
-  //   this.mainView.render();
-  // }
+    this.mainView = new MainView(this.appContainer);
+    this.mainView.setUserName(this.userModel.getFullName());
+    this.mainView.onLogout(() => {
+      this.handleLogout();
+    });
+    this.mainView.render();
+  }
 
   private handleLogout(): void {
     this.userModel.logout();
@@ -89,26 +89,33 @@ export class AppController {
   private async showGameScreen(): Promise<void> {
     this.destroyAllViews();
 
-    const levelData = await this.dataService.loadLevel(1);
+    if (await this.dataService.loadLevel(1)) {
+      const levelData = await this.dataService.loadLevel(1);
 
-    if (levelData.rounds.length > 0) {
-      const round = levelData.rounds[0];
-      if (round) this.gameModel = new GameModel(round);
-      this.gameModel = new GameModel(levelData.rounds[0]!);
+      if (levelData.rounds.length > 0) {
+        const round = levelData.rounds[0];
+        if (round) this.gameModel = new GameModel(round);
+        this.gameModel = new GameModel(levelData.rounds[0]!);
+      } else {
+        throw new Error('No rounds available');
+      }
+
+      this.gameView = new GameView(this.appContainer);
+      this.gameView.setUserName(this.userModel.getFullName());
+      this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+      this.gameView.onLogout(() => {
+        this.handleLogout();
+      });
+      this.gameView.onWordClick((word: string, isFromResult: boolean) => {
+        this.handleWordClick(word, isFromResult);
+      });
+      this.gameView.onContinue(() => {
+        this.handleContinue();
+      });
+      this.gameView.render();
     } else {
-      throw new Error('No rounds available');
+      this.showMainScreen();
     }
-
-    this.gameView = new GameView(this.appContainer);
-    this.gameView.setUserName(this.userModel.getFullName());
-    this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
-    this.gameView.onLogout(() => {
-      this.handleLogout();
-    });
-    this.gameView.onWordClick((word: string, isFromResult: boolean) => {
-      this.handleWordClick(word, isFromResult);
-    });
-    this.gameView.render();
   }
 
   private handleWordClick(word: string, isFromResult: boolean): void {
@@ -120,8 +127,25 @@ export class AppController {
       this.gameModel.moveWordToResult(word);
     }
 
+    const isCorrect = this.gameModel.checkSentence();
+
     this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+    this.gameView.setShowContinueButton(isCorrect);
     this.gameView.render();
+  }
+
+  private handleContinue(): void {
+    if (!this.gameModel || !this.gameView) return;
+
+    const hasNext = this.gameModel.nextSentence();
+
+    if (hasNext) {
+      this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+      this.gameView.setShowContinueButton(false);
+      this.gameView.render();
+    } else {
+      this.showMainScreen();
+    }
   }
 
   private destroyAllViews(): void {

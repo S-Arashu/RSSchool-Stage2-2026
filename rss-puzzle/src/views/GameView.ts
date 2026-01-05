@@ -10,9 +10,13 @@ export class GameView extends BaseView {
 
   private resultWords: string[] = [];
 
+  private showContinueButton = false;
+
   private logoutCallback: VoidCallback | null = null;
 
   private wordClickCallback: ((word: string, isFromResult: boolean) => void) | null = null;
+
+  private continueCallback: VoidCallback | null = null;
 
   constructor(parentElement: HTMLElement) {
     super(parentElement, 'game-screen');
@@ -27,12 +31,20 @@ export class GameView extends BaseView {
     this.resultWords = resultWords;
   }
 
+  public setShowContinueButton(show: boolean): void {
+    this.showContinueButton = show;
+  }
+
   public onLogout(callback: VoidCallback): void {
     this.logoutCallback = callback;
   }
 
   public onWordClick(callback: (word: string, isFromResult: boolean) => void): void {
     this.wordClickCallback = callback;
+  }
+
+  public onContinue(callback: VoidCallback): void {
+    this.continueCallback = callback;
   }
 
   public render(): void {
@@ -123,6 +135,25 @@ export class GameView extends BaseView {
     content.appendChild(resultSection);
     content.appendChild(sourceSection);
 
+    if (this.showContinueButton) {
+      const controlPanel = createElement('div', {
+        className: 'control-panel',
+      });
+
+      const continueButton = createElement('button', {
+        className: 'control-button continue-button',
+        textContent: 'Continue',
+        attributes: { type: 'button' },
+      }) as HTMLButtonElement;
+
+      continueButton.addEventListener('click', () => {
+        this.handleContinue();
+      });
+
+      controlPanel.appendChild(continueButton);
+      content.appendChild(controlPanel);
+    }
+
     wrapper.appendChild(header);
     wrapper.appendChild(content);
     this.container.appendChild(wrapper);
@@ -154,6 +185,12 @@ export class GameView extends BaseView {
   private handleLogout(): void {
     if (this.logoutCallback) {
       this.logoutCallback();
+    }
+  }
+
+  private handleContinue(): void {
+    if (this.continueCallback) {
+      this.continueCallback();
     }
   }
 }
