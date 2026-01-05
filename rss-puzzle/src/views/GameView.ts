@@ -138,6 +138,10 @@ export class GameView extends BaseView {
       },
     });
 
+    if (isFromResult) {
+      card.classList.add('in-result');
+    }
+
     card.addEventListener('click', () => {
       if (this.wordClickCallback) {
         this.wordClickCallback(word, isFromResult);
