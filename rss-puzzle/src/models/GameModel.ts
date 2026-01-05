@@ -70,4 +70,38 @@ export class GameModel {
   public getCurrentSentenceNumber(): number {
     return this.currentSentenceIndex + 1;
   }
+
+  public checkSentence(): boolean {
+    const sentence = this.getCurrentSentence();
+    if (!sentence) return false;
+
+    if (this.sourceWords.length !== 0) return false;
+
+    const assembled = this.resultWords.join(' ');
+
+    return assembled === sentence.textExample;
+  }
+
+  public isResultComplete(): boolean {
+    return this.sourceWords.length === 0 && this.resultWords.length > 0;
+  }
+
+  public nextSentence(): boolean {
+    if (!this.currentRound) return false;
+
+    const totalSentences = this.currentRound.words.length;
+
+    if (this.currentSentenceIndex < totalSentences - 1) {
+      this.currentSentenceIndex += 1;
+      this.initializeCurrentSentence();
+      return true;
+    }
+
+    return false;
+  }
+
+  public isLastSentence(): boolean {
+    if (!this.currentRound) return true;
+    return this.currentSentenceIndex === this.currentRound.words.length - 1;
+  }
 }
