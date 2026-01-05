@@ -1,6 +1,7 @@
 import { UserModel } from '../models/UserModel';
 import { LoginView } from '../views/LoginView';
 import { MainView } from '../views/MainView';
+import { StartView } from '../views/StartView';
 
 export class AppController {
   private readonly userModel: UserModel;
@@ -8,6 +9,8 @@ export class AppController {
   private readonly appContainer: HTMLElement;
 
   private loginView: LoginView | null = null;
+
+  private startView: StartView | null = null;
 
   private mainView: MainView | null = null;
 
@@ -18,7 +21,7 @@ export class AppController {
 
   public init(): void {
     if (this.userModel.isLoggedIn()) {
-      this.showMainScreen();
+      this.showStartScreen();
     } else {
       this.showLoginScreen();
     }
@@ -52,6 +55,24 @@ export class AppController {
 
   private handleLogin(firstName: string, lastName: string): void {
     this.userModel.login(firstName, lastName);
+    this.showStartScreen();
+  }
+
+  private showStartScreen(): void {
+    this.destroyAllViews();
+
+    this.startView = new StartView(this.appContainer);
+    // this.startView.setUserName(this.userModel.getFullName());
+    this.startView.onStart(() => {
+      this.handleStart();
+    });
+    this.startView.onLogout(() => {
+      this.handleLogout();
+    });
+    this.startView.render();
+  }
+
+  private handleStart(): void {
     this.showMainScreen();
   }
 
@@ -59,6 +80,10 @@ export class AppController {
     if (this.loginView) {
       this.loginView.destroy();
       this.loginView = null;
+    }
+    if (this.startView) {
+      this.startView.destroy();
+      this.startView = null;
     }
     if (this.mainView) {
       this.mainView.destroy();
