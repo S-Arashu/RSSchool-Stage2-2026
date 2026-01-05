@@ -89,7 +89,7 @@ export class StartView extends BaseView {
 
     const startButton = createElement('button', {
       className: 'start-button',
-      textContent: 'Start',
+      textContent: 'Let`s start!',
       attributes: {
         type: 'button',
       },
