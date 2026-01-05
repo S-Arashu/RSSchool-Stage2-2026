@@ -62,7 +62,7 @@ export class AppController {
     this.destroyAllViews();
 
     this.startView = new StartView(this.appContainer);
-    // this.startView.setUserName(this.userModel.getFullName());
+    this.startView.setUserName(this.userModel.getFullName());
     this.startView.onStart(() => {
       this.handleStart();
     });
