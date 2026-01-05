@@ -39,7 +39,15 @@ export class AppController {
 
     this.mainView = new MainView(this.appContainer);
     this.mainView.setUserName(this.userModel.getFullName());
+    this.mainView.onLogout(() => {
+      this.handleLogout();
+    });
     this.mainView.render();
+  }
+
+  private handleLogout(): void {
+    this.userModel.logout();
+    this.showLoginScreen();
   }
 
   private handleLogin(firstName: string, lastName: string): void {
