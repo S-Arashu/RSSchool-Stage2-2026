@@ -4,7 +4,7 @@ import { createElement } from '../utils/CreateElement';
 import { BaseView } from './BaseView';
 
 export class StartView extends BaseView {
-  // private userName = '';
+  private userName = '';
 
   private startCallback: VoidCallback | null = null;
 
@@ -14,9 +14,9 @@ export class StartView extends BaseView {
     super(parentElement, 'start-screen');
   }
 
-  // public setUserName(name: string): void {
-  //   this.userName = name;
-  // }
+  public setUserName(name: string): void {
+    this.userName = name;
+  }
 
   public onStart(callback: VoidCallback): void {
     this.startCallback = callback;
@@ -37,10 +37,10 @@ export class StartView extends BaseView {
       className: 'start-header',
     });
 
-    // const greeting = createElement('div', {
-    //   className: 'start-greeting',
-    //   textContent: `Hello, ${this.userName}!`,
-    // });
+    const greeting = createElement('div', {
+      className: 'start-greeting',
+      textContent: `Hello, ${this.userName}!`,
+    });
 
     const logoutButton = createElement('button', {
       className: 'logout-button',
@@ -54,7 +54,7 @@ export class StartView extends BaseView {
       this.handleLogout();
     });
 
-    // header.appendChild(greeting);
+    header.appendChild(greeting);
     header.appendChild(logoutButton);
 
     const content = createElement('div', {
