@@ -1,5 +1,6 @@
 import type { UserCallback } from '../models/types';
 import { createElement } from '../utils/CreateElement';
+import { Validator } from '../utils/Validator';
 
 import { BaseView } from './BaseView';
 
@@ -7,6 +8,10 @@ export class LoginView extends BaseView {
   private firstNameInput: HTMLInputElement | null = null;
 
   private lastNameInput: HTMLInputElement | null = null;
+
+  private firstNameError: HTMLElement | null = null;
+
+  private lastNameError: HTMLElement | null = null;
 
   private loginButton: HTMLButtonElement | null = null;
 
@@ -60,8 +65,13 @@ export class LoginView extends BaseView {
       },
     }) as HTMLInputElement;
 
+    this.firstNameError = createElement('div', {
+      className: 'form-error',
+    });
+
     firstNameGroup.appendChild(firstNameLabel);
     firstNameGroup.appendChild(this.firstNameInput);
+    firstNameGroup.appendChild(this.firstNameError);
 
     const lastNameGroup = createElement('div', {
       className: 'form-group',
@@ -83,8 +93,13 @@ export class LoginView extends BaseView {
       },
     }) as HTMLInputElement;
 
+    this.lastNameError = createElement('div', {
+      className: 'form-error',
+    });
+
     lastNameGroup.appendChild(lastNameLabel);
     lastNameGroup.appendChild(this.lastNameInput);
+    lastNameGroup.appendChild(this.lastNameError);
 
     this.loginButton = createElement('button', {
       className: 'login-button disabled',
@@ -113,11 +128,21 @@ export class LoginView extends BaseView {
     }
 
     this.firstNameInput.addEventListener('input', () => {
+      this.validateFirstName();
       this.updateButtonState();
     });
 
+    this.firstNameInput.addEventListener('blur', () => {
+      this.validateFirstName();
+    });
+
     this.lastNameInput.addEventListener('input', () => {
+      this.validateLastName();
       this.updateButtonState();
+    });
+
+    this.lastNameInput.addEventListener('blur', () => {
+      this.validateLastName();
     });
 
     this.loginButton.addEventListener('click', () => {
@@ -139,17 +164,51 @@ export class LoginView extends BaseView {
     });
   }
 
+  private validateFirstName(): boolean {
+    if (!this.firstNameInput || !this.firstNameError) {
+      return false;
+    }
+
+    const { value } = this.firstNameInput;
+    const result = Validator.validateFirstName(value);
+
+    if (result.isValid) {
+      this.firstNameInput.classList.remove('error');
+      this.firstNameError.textContent = '';
+      return true;
+    }
+    this.firstNameInput.classList.add('error');
+    this.firstNameError.textContent = result.error || '';
+    return false;
+  }
+
+  private validateLastName(): boolean {
+    if (!this.lastNameInput || !this.lastNameError) {
+      return false;
+    }
+
+    const { value } = this.lastNameInput;
+    const result = Validator.validateLastName(value);
+
+    if (result.isValid) {
+      this.lastNameInput.classList.remove('error');
+      this.lastNameError.textContent = '';
+      return true;
+    }
+    this.lastNameInput.classList.add('error');
+    this.lastNameError.textContent = result.error || '';
+    return false;
+  }
+
   private updateButtonState(): void {
     if (!this.firstNameInput || !this.lastNameInput || !this.loginButton) {
       return;
     }
 
-    const firstName = this.firstNameInput.value;
-    const lastName = this.lastNameInput.value;
+    const isFirstNameValid = this.validateFirstName();
+    const isLastNameValid = this.validateLastName();
 
-    const isValid = firstName.length > 0 && lastName.length > 0;
-
-    if (isValid) {
+    if (isFirstNameValid && isLastNameValid) {
       this.loginButton.disabled = false;
       this.loginButton.classList.remove('disabled');
     } else {
@@ -163,15 +222,16 @@ export class LoginView extends BaseView {
       return;
     }
 
-    if (this.loginButton.disabled) {
-      return;
-    }
+    const isFirstNameValid = this.validateFirstName();
+    const isLastNameValid = this.validateLastName();
 
-    const firstName = this.firstNameInput.value;
-    const lastName = this.lastNameInput.value;
+    if (isFirstNameValid && isLastNameValid && !this.loginButton.disabled) {
+      const firstName = this.firstNameInput.value;
+      const lastName = this.lastNameInput.value;
 
-    if (this.loginCallback) {
-      this.loginCallback(firstName, lastName);
+      if (this.loginCallback) {
+        this.loginCallback(firstName, lastName);
+      }
     }
   }
 }
