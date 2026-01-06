@@ -10,6 +10,10 @@ export class GameView extends BaseView {
 
   private resultWords: string[] = [];
 
+  private wordPositions: boolean[] = [];
+
+  private isChecking = false;
+
   private showContinueButton = false;
 
   private logoutCallback: VoidCallback | null = null;
@@ -17,6 +21,8 @@ export class GameView extends BaseView {
   private wordClickCallback: ((word: string, isFromResult: boolean) => void) | null = null;
 
   private continueCallback: VoidCallback | null = null;
+
+  private checkCallback: VoidCallback | null = null;
 
   constructor(parentElement: HTMLElement) {
     super(parentElement, 'game-screen');
@@ -35,6 +41,16 @@ export class GameView extends BaseView {
     this.showContinueButton = show;
   }
 
+  public setWordPositions(positions: boolean[]): void {
+    this.wordPositions = positions;
+    this.isChecking = true;
+  }
+
+  public resetCheck(): void {
+    this.isChecking = false;
+    this.wordPositions = [];
+  }
+
   public onLogout(callback: VoidCallback): void {
     this.logoutCallback = callback;
   }
@@ -45,6 +61,10 @@ export class GameView extends BaseView {
 
   public onContinue(callback: VoidCallback): void {
     this.continueCallback = callback;
+  }
+
+  public onCheck(callback: VoidCallback): void {
+    this.checkCallback = callback;
   }
 
   public render(): void {
@@ -135,11 +155,11 @@ export class GameView extends BaseView {
     content.appendChild(resultSection);
     content.appendChild(sourceSection);
 
-    if (this.showContinueButton) {
-      const controlPanel = createElement('div', {
-        className: 'control-panel',
-      });
+    const controlPanel = createElement('div', {
+      className: 'control-panel',
+    });
 
+    if (this.showContinueButton) {
       const continueButton = createElement('button', {
         className: 'control-button continue-button',
         textContent: 'Continue',
@@ -151,8 +171,26 @@ export class GameView extends BaseView {
       });
 
       controlPanel.appendChild(continueButton);
-      content.appendChild(controlPanel);
+    } else {
+      const canCheck = this.sourceWords.length === 0 && this.resultWords.length > 0;
+
+      const checkButton = createElement('button', {
+        className: `control-button check-button ${canCheck ? '' : 'disabled'}`,
+        textContent: 'Check',
+        attributes: {
+          type: 'button',
+          ...(canCheck ? {} : { disabled: 'true' }),
+        },
+      }) as HTMLButtonElement;
+
+      checkButton.addEventListener('click', () => {
+        this.handleCheck();
+      });
+
+      controlPanel.appendChild(checkButton);
     }
+
+    content.appendChild(controlPanel);
 
     wrapper.appendChild(header);
     wrapper.appendChild(content);
@@ -160,18 +198,30 @@ export class GameView extends BaseView {
   }
 
   private createWordCard(word: string, isFromResult: boolean): HTMLElement {
+    const index = this.resultWords.indexOf(word);
+    const isCorrect =
+      this.isChecking && isFromResult && index !== -1 ? this.wordPositions[index] : null;
+
+    let className = 'word-card';
+
+    if (isFromResult) {
+      className += ' in-result';
+    }
+
+    if (isCorrect === true) {
+      className += ' correct';
+    } else if (isCorrect === false) {
+      className += ' incorrect';
+    }
+
     const card = createElement('button', {
-      className: 'word-card',
+      className,
       textContent: word,
       attributes: {
         type: 'button',
         'data-word': word,
       },
     });
-
-    if (isFromResult) {
-      card.classList.add('in-result');
-    }
 
     card.addEventListener('click', () => {
       if (this.wordClickCallback) {
@@ -191,6 +241,12 @@ export class GameView extends BaseView {
   private handleContinue(): void {
     if (this.continueCallback) {
       this.continueCallback();
+    }
+  }
+
+  private handleCheck(): void {
+    if (this.checkCallback) {
+      this.checkCallback();
     }
   }
 }

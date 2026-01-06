@@ -104,4 +104,13 @@ export class GameModel {
     if (!this.currentRound) return true;
     return this.currentSentenceIndex === this.currentRound.words.length - 1;
   }
+
+  public checkWordPositions(): boolean[] {
+    const sentence = this.getCurrentSentence();
+    if (!sentence) return [];
+
+    const correctWords = sentence.textExample.split(' ');
+
+    return this.resultWords.map((word, index) => word === correctWords[index]);
+  }
 }
