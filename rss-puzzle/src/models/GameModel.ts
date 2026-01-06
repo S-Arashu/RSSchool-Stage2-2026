@@ -113,4 +113,14 @@ export class GameModel {
 
     return this.resultWords.map((word, index) => word === correctWords[index]);
   }
+
+  public autoComplete(): void {
+    const sentence = this.getCurrentSentence();
+    if (!sentence) return;
+
+    const correctWords = sentence.textExample.split(' ');
+
+    this.resultWords = correctWords;
+    this.sourceWords = [];
+  }
 }
