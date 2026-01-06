@@ -89,16 +89,13 @@ export class AppController {
   private async showGameScreen(): Promise<void> {
     this.destroyAllViews();
 
-    if (await this.dataService.loadLevel(1)) {
+    try {
       const levelData = await this.dataService.loadLevel(1);
 
-      if (levelData.rounds.length > 0) {
-        const round = levelData.rounds[0];
-        if (round) this.gameModel = new GameModel(round);
-        this.gameModel = new GameModel(levelData.rounds[0]!);
-      } else {
+      if (!levelData.rounds || levelData.rounds.length === 0) {
         throw new Error('No rounds available');
       }
+      this.gameModel = new GameModel(levelData.rounds[0]!);
 
       this.gameView = new GameView(this.appContainer);
       this.gameView.setUserName(this.userModel.getFullName());
@@ -112,9 +109,13 @@ export class AppController {
       this.gameView.onContinue(() => {
         this.handleContinue();
       });
+      this.gameView.onCheck(() => {
+        this.handleCheck();
+      });
       this.gameView.render();
-    } else {
+    } catch (error) {
       this.showMainScreen();
+      throw new Error(`Failed to load game data: ${error}`);
     }
   }
 
@@ -127,10 +128,27 @@ export class AppController {
       this.gameModel.moveWordToResult(word);
     }
 
+    this.gameView.resetCheck();
+
     const isCorrect = this.gameModel.checkSentence();
 
     this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
     this.gameView.setShowContinueButton(isCorrect);
+    this.gameView.render();
+  }
+
+  private handleCheck(): void {
+    if (!this.gameModel || !this.gameView) return;
+
+    const positions = this.gameModel.checkWordPositions();
+    const isCorrect = this.gameModel.checkSentence();
+
+    this.gameView.setWordPositions(positions);
+
+    if (isCorrect) {
+      this.gameView.setShowContinueButton(true);
+    }
+
     this.gameView.render();
   }
 
@@ -140,6 +158,8 @@ export class AppController {
     const hasNext = this.gameModel.nextSentence();
 
     if (hasNext) {
+      this.gameView.resetCheck();
+
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
       this.gameView.setShowContinueButton(false);
       this.gameView.render();

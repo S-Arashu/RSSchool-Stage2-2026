@@ -132,6 +132,11 @@
 .word-card.correct:hover,
 .word-card.incorrect:hover {
   transform: none;
+  background: var(--color-success);
+}
+
+.word-card.incorrect:hover {
+  background: var(--color-error);
 }
 
 .word-card.dragging {
@@ -181,6 +186,26 @@
 }
 
 .continue-button:active {
+  transform: translateY(0);
+}
+
+.check-button {
+  background: var(--color-primary);
+  color: white;
+}
+
+.check-button:not(.disabled):hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.check-button.disabled {
+  background: var(--color-text-light);
+  cursor: not-allowed;
+}
+
+.check-button:active {
   transform: translateY(0);
 }
 
