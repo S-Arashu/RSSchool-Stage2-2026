@@ -130,10 +130,8 @@ export class AppController {
 
     this.gameView.resetCheck();
 
-    const isCorrect = this.gameModel.checkSentence();
-
     this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
-    this.gameView.setShowContinueButton(isCorrect);
+    this.gameView.setShowContinueButton(false);
     this.gameView.render();
   }
 
