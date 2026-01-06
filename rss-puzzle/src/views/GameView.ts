@@ -158,6 +158,9 @@ export class GameView extends BaseView {
     sourceSection.appendChild(sourceTitle);
     sourceSection.appendChild(sourceBlock);
 
+    this.addDropHandlers(resultBlock, true);
+    this.addDropHandlers(sourceBlock, false);
+
     content.appendChild(resultSection);
     content.appendChild(sourceSection);
 
@@ -237,6 +240,7 @@ export class GameView extends BaseView {
       attributes: {
         type: 'button',
         'data-word': word,
+        draggable: 'true',
       },
     });
 
@@ -244,6 +248,19 @@ export class GameView extends BaseView {
       if (this.wordClickCallback) {
         this.wordClickCallback(word, isFromResult);
       }
+    });
+
+    card.addEventListener('dragstart', (e: DragEvent) => {
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', word);
+        e.dataTransfer.setData('isFromResult', isFromResult.toString());
+        card.classList.add('dragging');
+      }
+    });
+
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
     });
 
     return card;
@@ -271,5 +288,39 @@ export class GameView extends BaseView {
     if (this.autoCompleteCallback) {
       this.autoCompleteCallback();
     }
+  }
+
+  private addDropHandlers(block: HTMLElement, isResultBlock: boolean): void {
+    block.addEventListener('dragover', (e: DragEvent) => {
+      e.preventDefault();
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'move';
+      }
+      block.classList.add('drag-over');
+    });
+
+    block.addEventListener('dragleave', (event: DragEvent) => {
+      const rect = block.getBoundingClientRect();
+      const x = event.clientX;
+      const y = event.clientY;
+
+      if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
+        block.classList.remove('drag-over');
+      }
+    });
+
+    block.addEventListener('drop', (e: DragEvent) => {
+      e.preventDefault();
+      block.classList.remove('drag-over');
+
+      if (!e.dataTransfer) return;
+
+      const word = e.dataTransfer.getData('text/plain');
+      const isFromResult = e.dataTransfer.getData('isFromResult') === 'true';
+
+      if (this.wordClickCallback && isFromResult !== isResultBlock) {
+        this.wordClickCallback(word, isFromResult);
+      }
+    });
   }
 }
