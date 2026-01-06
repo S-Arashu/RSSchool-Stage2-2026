@@ -209,6 +209,21 @@
   transform: translateY(0);
 }
 
+.auto-complete-button {
+  background: var(--color-text-secondary);
+  color: white;
+}
+
+.auto-complete-button:hover {
+  background: var(--color-text-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.auto-complete-button:active {
+  transform: translateY(0);
+}
+
 @media (max-width: 768px) {
   .game-content {
     padding: var(--spacing-lg);

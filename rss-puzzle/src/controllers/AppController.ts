@@ -112,6 +112,9 @@ export class AppController {
       this.gameView.onCheck(() => {
         this.handleCheck();
       });
+      this.gameView.onAutoComplete(() => {
+        this.handleAutoComplete();
+      });
       this.gameView.render();
     } catch (error) {
       this.showMainScreen();
@@ -164,6 +167,16 @@ export class AppController {
     } else {
       this.showMainScreen();
     }
+  }
+
+  private handleAutoComplete(): void {
+    if (!this.gameModel || !this.gameView) return;
+
+    this.gameModel.autoComplete();
+
+    this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+    this.gameView.setShowContinueButton(true);
+    this.gameView.render();
   }
 
   private destroyAllViews(): void {

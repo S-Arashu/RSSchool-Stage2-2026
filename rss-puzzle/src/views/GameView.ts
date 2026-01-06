@@ -24,6 +24,8 @@ export class GameView extends BaseView {
 
   private checkCallback: VoidCallback | null = null;
 
+  private autoCompleteCallback: VoidCallback | null = null;
+
   constructor(parentElement: HTMLElement) {
     super(parentElement, 'game-screen');
   }
@@ -65,6 +67,10 @@ export class GameView extends BaseView {
 
   public onCheck(callback: VoidCallback): void {
     this.checkCallback = callback;
+  }
+
+  public onAutoComplete(callback: VoidCallback): void {
+    this.autoCompleteCallback = callback;
   }
 
   public render(): void {
@@ -174,6 +180,16 @@ export class GameView extends BaseView {
     } else {
       const canCheck = this.sourceWords.length === 0 && this.resultWords.length > 0;
 
+      const autoCompleteButton = createElement('button', {
+        className: 'control-button auto-complete-button',
+        textContent: "I don't know",
+        attributes: { type: 'button' },
+      }) as HTMLButtonElement;
+
+      autoCompleteButton.addEventListener('click', () => {
+        this.handleAutoComplete();
+      });
+
       const checkButton = createElement('button', {
         className: `control-button check-button ${canCheck ? '' : 'disabled'}`,
         textContent: 'Check',
@@ -187,6 +203,7 @@ export class GameView extends BaseView {
         this.handleCheck();
       });
 
+      controlPanel.appendChild(autoCompleteButton);
       controlPanel.appendChild(checkButton);
     }
 
@@ -247,6 +264,12 @@ export class GameView extends BaseView {
   private handleCheck(): void {
     if (this.checkCallback) {
       this.checkCallback();
+    }
+  }
+
+  private handleAutoComplete(): void {
+    if (this.autoCompleteCallback) {
+      this.autoCompleteCallback();
     }
   }
 }
