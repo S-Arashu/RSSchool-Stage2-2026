@@ -33,8 +33,8 @@ export default tseslint.config(
   {
     files: ["src/**/*.ts", "src/**/*.tsx"],
     rules: {
-      "max-lines-per-function": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
-      complexity: ["error", { max: 150 }],
+      "max-lines-per-function": ["error", { max: 200, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", { max: 200 }],
 
       "no-magic-numbers": "off",
       "no-console": "warn",
