@@ -96,6 +96,64 @@
   padding-right: calc(var(--spacing-sm) + 0.5em);
 }
 
+.result-block .word-card:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 24px;
+  background: white;
+  border: 2px solid var(--color-primary);
+  border-right: none;
+  border-radius: 50% 0 0 50%;
+  z-index: 1;
+}
+
+.result-block .word-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 24px;
+  background: white;
+  border: 2px solid var(--color-primary);
+  border-left: none;
+  border-radius: 0 50% 50% 0;
+  z-index: 1;
+}
+
+.result-block .word-card.in-result:not(:first-child)::before {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+}
+
+.result-block .word-card.in-result:not(:last-child)::after {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+}
+
+.result-block .word-card.correct:not(:first-child)::before {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.result-block .word-card.correct:not(:last-child)::after {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.result-block .word-card.incorrect:not(:first-child)::before {
+  background: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.result-block .word-card.incorrect:not(:last-child)::after {
+  background: var(--color-error);
+  border-color: var(--color-error);
+}
+
 .word-card.in-result {
   background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
   border-color: var(--color-primary);
@@ -234,5 +292,17 @@
     padding: var(--spacing-sm);
     padding-left: calc(var(--spacing-xs) + 0.5em);
     padding-right: calc(var(--spacing-xs) + 0.5em);
+  }
+
+  .result-block .word-card:not(:first-child)::before {
+    left: -6px;
+    width: 12px;
+    height: 18px;
+  }
+
+  .result-block .word-card:not(:last-child)::after {
+    right: -6px;
+    width: 12px;
+    height: 18px;
   }
 }
