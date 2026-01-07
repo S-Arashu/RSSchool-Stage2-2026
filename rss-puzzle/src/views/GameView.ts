@@ -24,6 +24,10 @@ export class GameView extends BaseView {
 
   private isSentenceCorrect = false;
 
+  private isAudioPlaying = false;
+
+  private currentAudio: HTMLAudioElement | null = null;
+
   private logoutCallback: VoidCallback | null = null;
 
   private wordClickCallback: ((word: string, isFromResult: boolean) => void) | null = null;
@@ -49,6 +53,7 @@ export class GameView extends BaseView {
 
   public setShowContinueButton(show: boolean): void {
     this.showContinueButton = show;
+    this.isSentenceCorrect = show;
   }
 
   public setTranslation(translation: string): void {
@@ -188,9 +193,10 @@ export class GameView extends BaseView {
         className: 'hint-title',
         textContent: 'Translation:',
       });
+
       if (this.audioUrl) {
         const audioButton = createElement('button', {
-          className: 'audio-button',
+          className: `audio-button ${this.isAudioPlaying ? 'playing' : ''}`,
           attributes: {
             type: 'button',
             title: 'Play pronunciation',
@@ -446,9 +452,43 @@ export class GameView extends BaseView {
   private playAudio(): void {
     if (!this.audioUrl) return;
 
-    const audio = new Audio(this.audioUrl);
-    audio.play().catch((error) => {
+    if (this.currentAudio) {
+      this.currentAudio.pause();
+      this.currentAudio.currentTime = 0;
+    }
+
+    this.currentAudio = new Audio(this.audioUrl);
+
+    this.isAudioPlaying = true;
+    this.updateAudioButton();
+
+    this.currentAudio.play().catch((error) => {
+      this.isAudioPlaying = false;
+      this.updateAudioButton();
       throw new Error(`Error playing audio: ${error}`);
     });
+
+    this.currentAudio.addEventListener('ended', () => {
+      this.isAudioPlaying = false;
+      this.currentAudio = null;
+      this.updateAudioButton();
+    });
+
+    this.currentAudio.addEventListener('error', () => {
+      this.isAudioPlaying = false;
+      this.currentAudio = null;
+      this.updateAudioButton();
+    });
+  }
+
+  private updateAudioButton(): void {
+    const audioButton = document.querySelector('.audio-button');
+    if (audioButton) {
+      if (this.isAudioPlaying) {
+        audioButton.classList.add('playing');
+      } else {
+        audioButton.classList.remove('playing');
+      }
+    }
   }
 }
