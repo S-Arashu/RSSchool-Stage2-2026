@@ -99,6 +99,12 @@ export class AppController {
 
       this.gameView = new GameView(this.appContainer);
       this.gameView.setUserName(this.userModel.getFullName());
+
+      const currentSentence = this.gameModel.getCurrentSentence();
+      if (currentSentence) {
+        this.gameView.setTranslation(currentSentence.textExampleTranslate);
+      }
+
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
       this.gameView.onLogout(() => {
         this.handleLogout();
@@ -160,6 +166,11 @@ export class AppController {
 
     if (hasNext) {
       this.gameView.resetCheck();
+
+      const currentSentence = this.gameModel.getCurrentSentence();
+      if (currentSentence) {
+        this.gameView.setTranslation(currentSentence.textExampleTranslate);
+      }
 
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
       this.gameView.setShowContinueButton(false);
