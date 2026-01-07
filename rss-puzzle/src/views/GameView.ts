@@ -18,6 +18,10 @@ export class GameView extends BaseView {
 
   private translationText = '';
 
+  private showTranslationHint = true;
+
+  private isSentenceCorrect = false;
+
   private logoutCallback: VoidCallback | null = null;
 
   private wordClickCallback: ((word: string, isFromResult: boolean) => void) | null = null;
@@ -49,14 +53,24 @@ export class GameView extends BaseView {
     this.translationText = translation;
   }
 
+  public setShowTranslationHint(show: boolean): void {
+    this.showTranslationHint = show;
+  }
+
   public setWordPositions(positions: boolean[]): void {
     this.wordPositions = positions;
     this.isChecking = true;
+
+    const allCorrect = positions.length > 0 && positions.every((pos) => pos === true);
+    if (allCorrect) {
+      this.isSentenceCorrect = true;
+    }
   }
 
   public resetCheck(): void {
     this.isChecking = false;
     this.wordPositions = [];
+    this.isSentenceCorrect = false;
   }
 
   public onLogout(callback: VoidCallback): void {
@@ -112,7 +126,50 @@ export class GameView extends BaseView {
       className: 'game-content',
     });
 
-    if (this.translationText) {
+    const hintsPanel = createElement('div', {
+      className: 'hints-panel',
+    });
+
+    const hintsTitle = createElement('h3', {
+      className: 'hints-title',
+      textContent: 'Hints',
+    });
+
+    const translationToggle = createElement('div', {
+      className: 'hint-toggle',
+    });
+
+    const translationLabel = createElement('label', {
+      className: 'toggle-label',
+      textContent: 'Show Translation',
+    });
+
+    const translationCheckbox = createElement('input', {
+      className: 'toggle-checkbox',
+      attributes: {
+        type: 'checkbox',
+        ...(this.showTranslationHint ? { checked: 'true' } : {}),
+      },
+    }) as HTMLInputElement;
+
+    translationCheckbox.addEventListener('change', () => {
+      this.showTranslationHint = translationCheckbox.checked;
+      this.render();
+    });
+
+    const toggleSwitch = createElement('span', {
+      className: 'toggle-switch',
+    });
+
+    translationLabel.appendChild(translationCheckbox);
+    translationLabel.appendChild(toggleSwitch);
+    translationToggle.appendChild(translationLabel);
+
+    hintsPanel.appendChild(hintsTitle);
+    hintsPanel.appendChild(translationToggle);
+    content.appendChild(hintsPanel);
+
+    if (this.translationText && (this.showTranslationHint || this.isSentenceCorrect)) {
       const hintSection = createElement('div', {
         className: 'hint-section',
       });
