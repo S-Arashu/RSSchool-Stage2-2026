@@ -22,6 +22,8 @@ export class GameView extends BaseView {
 
   private showTranslationHint = true;
 
+  private showAudioHint = true;
+
   private isSentenceCorrect = false;
 
   private isAudioPlaying = false;
@@ -66,6 +68,10 @@ export class GameView extends BaseView {
 
   public setShowTranslationHint(show: boolean): void {
     this.showTranslationHint = show;
+  }
+
+  public setShowAudioHint(show: boolean): void {
+    this.showAudioHint = show;
   }
 
   public setWordPositions(positions: boolean[]): void {
@@ -178,6 +184,38 @@ export class GameView extends BaseView {
 
     hintsPanel.appendChild(hintsTitle);
     hintsPanel.appendChild(translationToggle);
+
+    const audioToggle = createElement('div', {
+      className: 'hint-toggle',
+    });
+
+    const audioLabel = createElement('label', {
+      className: 'toggle-label',
+      textContent: 'Show Audio',
+    });
+
+    const audioCheckbox = createElement('input', {
+      className: 'toggle-checkbox',
+      attributes: {
+        type: 'checkbox',
+        ...(this.showAudioHint ? { checked: 'true' } : {}),
+      },
+    }) as HTMLInputElement;
+
+    audioCheckbox.addEventListener('change', () => {
+      this.showAudioHint = audioCheckbox.checked;
+      this.render();
+    });
+
+    const audioToggleSwitch = createElement('span', {
+      className: 'toggle-switch',
+    });
+
+    audioLabel.appendChild(audioCheckbox);
+    audioLabel.appendChild(audioToggleSwitch);
+    audioToggle.appendChild(audioLabel);
+
+    hintsPanel.appendChild(audioToggle);
     content.appendChild(hintsPanel);
 
     if (this.translationText && (this.showTranslationHint || this.isSentenceCorrect)) {
@@ -194,7 +232,7 @@ export class GameView extends BaseView {
         textContent: 'Translation:',
       });
 
-      if (this.audioUrl) {
+      if (this.audioUrl && (this.showAudioHint || this.isSentenceCorrect)) {
         const audioButton = createElement('button', {
           className: `audio-button ${this.isAudioPlaying ? 'playing' : ''}`,
           attributes: {
