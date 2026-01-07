@@ -18,6 +18,8 @@ export class GameView extends BaseView {
 
   private translationText = '';
 
+  private audioUrl = '';
+
   private showTranslationHint = true;
 
   private isSentenceCorrect = false;
@@ -51,6 +53,10 @@ export class GameView extends BaseView {
 
   public setTranslation(translation: string): void {
     this.translationText = translation;
+  }
+
+  public setAudioUrl(url: string): void {
+    this.audioUrl = url;
   }
 
   public setShowTranslationHint(show: boolean): void {
@@ -174,17 +180,47 @@ export class GameView extends BaseView {
         className: 'hint-section',
       });
 
+      const hintHeader = createElement('div', {
+        className: 'hint-header',
+      });
+
       const hintTitle = createElement('h3', {
         className: 'hint-title',
         textContent: 'Translation:',
       });
+      if (this.audioUrl) {
+        const audioButton = createElement('button', {
+          className: 'audio-button',
+          attributes: {
+            type: 'button',
+            title: 'Play pronunciation',
+          },
+        }) as HTMLButtonElement;
+
+        audioButton.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        `;
+
+        audioButton.addEventListener('click', () => {
+          this.playAudio();
+        });
+
+        hintHeader.appendChild(hintTitle);
+        hintHeader.appendChild(audioButton);
+      } else {
+        hintHeader.appendChild(hintTitle);
+      }
 
       const hintText = createElement('p', {
         className: 'hint-text',
         textContent: this.translationText,
       });
 
-      hintSection.appendChild(hintTitle);
+      hintSection.appendChild(hintHeader);
       hintSection.appendChild(hintText);
       content.appendChild(hintSection);
     }
@@ -404,6 +440,15 @@ export class GameView extends BaseView {
       if (this.wordClickCallback && isFromResult !== isResultBlock) {
         this.wordClickCallback(word, isFromResult);
       }
+    });
+  }
+
+  private playAudio(): void {
+    if (!this.audioUrl) return;
+
+    const audio = new Audio(this.audioUrl);
+    audio.play().catch((error) => {
+      throw new Error(`Error playing audio: ${error}`);
     });
   }
 }

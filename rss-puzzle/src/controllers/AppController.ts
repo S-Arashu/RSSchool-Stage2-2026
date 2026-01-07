@@ -103,6 +103,8 @@ export class AppController {
       const currentSentence = this.gameModel.getCurrentSentence();
       if (currentSentence) {
         this.gameView.setTranslation(currentSentence.textExampleTranslate);
+        const audioUrl = DataService.getAudioUrl(currentSentence.audioExample);
+        this.gameView.setAudioUrl(audioUrl);
       }
 
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
@@ -170,6 +172,8 @@ export class AppController {
       const currentSentence = this.gameModel.getCurrentSentence();
       if (currentSentence) {
         this.gameView.setTranslation(currentSentence.textExampleTranslate);
+        const audioUrl = DataService.getAudioUrl(currentSentence.audioExample);
+        this.gameView.setAudioUrl(audioUrl);
       }
 
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
