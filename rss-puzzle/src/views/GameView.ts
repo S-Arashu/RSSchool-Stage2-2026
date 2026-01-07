@@ -16,6 +16,8 @@ export class GameView extends BaseView {
 
   private showContinueButton = false;
 
+  private translationText = '';
+
   private logoutCallback: VoidCallback | null = null;
 
   private wordClickCallback: ((word: string, isFromResult: boolean) => void) | null = null;
@@ -41,6 +43,10 @@ export class GameView extends BaseView {
 
   public setShowContinueButton(show: boolean): void {
     this.showContinueButton = show;
+  }
+
+  public setTranslation(translation: string): void {
+    this.translationText = translation;
   }
 
   public setWordPositions(positions: boolean[]): void {
@@ -105,6 +111,26 @@ export class GameView extends BaseView {
     const content = createElement('div', {
       className: 'game-content',
     });
+
+    if (this.translationText) {
+      const hintSection = createElement('div', {
+        className: 'hint-section',
+      });
+
+      const hintTitle = createElement('h3', {
+        className: 'hint-title',
+        textContent: 'Translation:',
+      });
+
+      const hintText = createElement('p', {
+        className: 'hint-text',
+        textContent: this.translationText,
+      });
+
+      hintSection.appendChild(hintTitle);
+      hintSection.appendChild(hintText);
+      content.appendChild(hintSection);
+    }
 
     const resultSection = createElement('div', {
       className: 'game-section',
