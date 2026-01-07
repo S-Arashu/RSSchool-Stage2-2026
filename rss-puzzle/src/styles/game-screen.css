@@ -152,6 +152,25 @@
   height: 20px;
 }
 
+.audio-button.playing {
+  background: var(--color-success);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.audio-button.playing:hover {
+  background: #38a169;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(72, 187, 120, 0);
+  }
+}
+
 .hint-text {
   font-size: var(--font-size-lg);
   color: var(--color-text-primary);
