@@ -2,6 +2,7 @@ import { GameModel } from '../models/GameModel';
 import { UserModel } from '../models/UserModel';
 import { DataService } from '../services/DataService';
 import { GameView } from '../views/GameView';
+import { LevelSelectionView } from '../views/LevelSelectionView';
 import { LoginView } from '../views/LoginView';
 import { MainView } from '../views/MainView';
 import { StartView } from '../views/StartView';
@@ -19,9 +20,15 @@ export class AppController {
 
   private startView: StartView | null = null;
 
+  private levelSelectionView: LevelSelectionView | null = null;
+
   private mainView: MainView | null = null;
 
   private gameView: GameView | null = null;
+
+  private currentLevel = 1;
+
+  private currentRound = 0;
 
   constructor(appContainer: HTMLElement) {
     this.appContainer = appContainer;
@@ -83,18 +90,24 @@ export class AppController {
   }
 
   private handleStart(): void {
-    this.showGameScreen();
+    this.showLevelSelectionScreen();
   }
 
   private async showGameScreen(): Promise<void> {
     this.destroyAllViews();
 
     try {
-      const levelData = await this.dataService.loadLevel(1);
+      const levelData = await this.dataService.loadLevel(this.currentLevel);
 
       if (!levelData.rounds || levelData.rounds.length === 0) {
         throw new Error('No rounds available');
       }
+
+      const selectedRound = levelData.rounds[this.currentRound];
+      if (!selectedRound) {
+        throw new Error('Selected round not found');
+      }
+
       this.gameModel = new GameModel(levelData.rounds[0]!);
 
       this.gameView = new GameView(this.appContainer);
@@ -228,6 +241,46 @@ export class AppController {
     this.gameView.render();
   }
 
+  private async showLevelSelectionScreen(): Promise<void> {
+    this.destroyAllViews();
+
+    this.levelSelectionView = new LevelSelectionView(this.appContainer);
+    this.levelSelectionView.setUserName(this.userModel.getFullName());
+
+    try {
+      const levels = 6;
+
+      const levelPromises = Array.from({ length: levels }, (_, index) =>
+        this.dataService.loadLevel(index + 1)
+      );
+
+      const levelDataArray = await Promise.all(levelPromises);
+
+      const roundsPerLevel = levelDataArray.map((levelData) => levelData.rounds?.length || 0);
+
+      this.levelSelectionView.setRoundsPerLevel(roundsPerLevel);
+      this.levelSelectionView.setCallbacks({
+        onLevelSelect: (level: number, round: number) => {
+          this.handleLevelSelect(level, round);
+        },
+        onLogout: () => {
+          this.handleLogout();
+        },
+      });
+
+      this.levelSelectionView.render();
+    } catch (error) {
+      this.showStartScreen();
+      throw new Error(`Failed to load level data: ${error}`);
+    }
+  }
+
+  private handleLevelSelect(level: number, round: number): void {
+    this.currentLevel = level;
+    this.currentRound = round;
+    this.showGameScreen();
+  }
+
   private destroyAllViews(): void {
     if (this.loginView) {
       this.loginView.destroy();
@@ -236,6 +289,10 @@ export class AppController {
     if (this.startView) {
       this.startView.destroy();
       this.startView = null;
+    }
+    if (this.levelSelectionView) {
+      this.levelSelectionView.destroy();
+      this.levelSelectionView = null;
     }
     if (this.mainView) {
       this.mainView.destroy();
