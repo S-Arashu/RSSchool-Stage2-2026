@@ -1,4 +1,5 @@
 import type { VoidCallback } from '../models/types';
+import { ProgressService } from '../services/ProgressService';
 import { createElement } from '../utils/CreateElement';
 
 import { BaseView } from './BaseView';
@@ -23,8 +24,24 @@ export class LevelSelectionView extends BaseView {
 
   private callbacks: LevelSelectionCallbacks | null = null;
 
+  private completedRounds: Set<string> = new Set();
+
   constructor(parentElement: HTMLElement) {
     super(parentElement, 'level-selection-screen');
+    this.loadCompletedRounds();
+  }
+
+  private loadCompletedRounds(): void {
+    for (let level = 1; level <= this.availableLevels; level += 1) {
+      const completed = ProgressService.getCompletedRoundsForLevel(level);
+      completed.forEach((round) => {
+        this.completedRounds.add(`${level}-${round}`);
+      });
+    }
+  }
+
+  private isRoundCompleted(level: number, round: number): boolean {
+    return this.completedRounds.has(`${level}-${round}`);
   }
 
   public setUserName(name: string): void {
@@ -129,14 +146,33 @@ export class LevelSelectionView extends BaseView {
       const totalRounds = this.roundsPerLevel[this.selectedLevel - 1]!;
 
       for (let round = 0; round < totalRounds; round += 1) {
+        const isCompleted = this.isRoundCompleted(this.selectedLevel, round);
+        let roundClassName = `round-button ${this.selectedRound === round ? 'selected' : ''}`;
+        if (isCompleted) {
+          roundClassName += ' completed';
+        }
+
         const roundButton = createElement('button', {
-          className: `round-button ${this.selectedRound === round ? 'selected' : ''}`,
-          textContent: `Round ${round + 1}`,
+          className: roundClassName,
           attributes: {
             type: 'button',
             'data-round': round.toString(),
           },
         }) as HTMLButtonElement;
+
+        if (isCompleted) {
+          const checkIcon = createElement('span', {
+            className: 'round-check-icon',
+            textContent: '✓',
+          });
+          roundButton.appendChild(checkIcon);
+        }
+
+        const roundText = createElement('span', {
+          textContent: `Round ${round + 1}`,
+        });
+
+        roundButton.appendChild(roundText);
 
         roundButton.addEventListener('click', () => {
           this.selectedRound = round;

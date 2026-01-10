@@ -1,0 +1,70 @@
+interface RoundProgress {
+  level: number;
+  round: number;
+  completed: boolean;
+}
+
+interface GameProgress {
+  completedRounds: RoundProgress[];
+}
+
+const PROGRESS_STORAGE_KEY = 'rss-puzzle-progress';
+
+export class ProgressService {
+  public static saveRoundCompletion(level: number, round: number): void {
+    const progress = this.loadProgress();
+
+    const existingIndex = progress.completedRounds.findIndex(
+      (r) => r.level === level && r.round === round
+    );
+
+    if (existingIndex === -1) {
+      progress.completedRounds.push({
+        level,
+        round,
+        completed: true,
+      });
+      this.saveProgress(progress);
+    }
+  }
+
+  public static isRoundCompleted(level: number, round: number): boolean {
+    const progress = this.loadProgress();
+    return progress.completedRounds.some(
+      (r) => r.level === level && r.round === round && r.completed
+    );
+  }
+
+  public static getCompletedRoundsForLevel(level: number): number[] {
+    const progress = this.loadProgress();
+    return progress.completedRounds
+      .filter((r) => r.level === level && r.completed)
+      .map((r) => r.round);
+  }
+
+  public static loadProgress(): GameProgress {
+    const json = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!json) {
+      return { completedRounds: [] };
+    }
+
+    try {
+      return JSON.parse(json) as GameProgress;
+    } catch {
+      return { completedRounds: [] };
+    }
+  }
+
+  public static saveProgress(progress: GameProgress): void {
+    const json = JSON.stringify(progress);
+    localStorage.setItem(PROGRESS_STORAGE_KEY, json);
+  }
+
+  public static clearProgress(): void {
+    localStorage.removeItem(PROGRESS_STORAGE_KEY);
+  }
+
+  public static resetProgress(): void {
+    this.clearProgress();
+  }
+}
