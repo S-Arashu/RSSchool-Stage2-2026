@@ -1,4 +1,5 @@
 import type { VoidCallback } from '../models/types';
+import { HintsService } from '../services/HintsService';
 import { createElement } from '../utils/CreateElement';
 
 import { BaseView } from './BaseView';
@@ -22,11 +23,11 @@ export class GameView extends BaseView {
 
   private backgroundImageUrl = '';
 
-  private showTranslationHint = true;
+  private showTranslationHint = HintsService.loadHints().showTranslation;
 
-  private showAudioHint = true;
+  private showAudioHint = HintsService.loadHints().showAudio;
 
-  private showBackgroundHint = true;
+  private showBackgroundHint = HintsService.loadHints().showBackground;
 
   private isSentenceCorrect = false;
 
@@ -50,6 +51,14 @@ export class GameView extends BaseView {
 
   constructor(parentElement: HTMLElement) {
     super(parentElement, 'game-screen');
+    this.loadHintsState();
+  }
+
+  private loadHintsState(): void {
+    const hints = HintsService.loadHints();
+    this.showTranslationHint = hints.showTranslation;
+    this.showAudioHint = hints.showAudio;
+    this.showBackgroundHint = hints.showBackground;
   }
 
   public setUserName(name: string): void {
@@ -195,6 +204,11 @@ export class GameView extends BaseView {
 
     translationCheckbox.addEventListener('change', () => {
       this.showTranslationHint = translationCheckbox.checked;
+      HintsService.saveHints({
+        showTranslation: this.showTranslationHint,
+        showAudio: this.showAudioHint,
+        showBackground: this.showBackgroundHint,
+      });
       this.render();
     });
 
@@ -228,6 +242,11 @@ export class GameView extends BaseView {
 
     audioCheckbox.addEventListener('change', () => {
       this.showAudioHint = audioCheckbox.checked;
+      HintsService.saveHints({
+        showTranslation: this.showTranslationHint,
+        showAudio: this.showAudioHint,
+        showBackground: this.showBackgroundHint,
+      });
       this.render();
     });
 
@@ -260,6 +279,11 @@ export class GameView extends BaseView {
 
     backgroundCheckbox.addEventListener('change', () => {
       this.showBackgroundHint = backgroundCheckbox.checked;
+      HintsService.saveHints({
+        showTranslation: this.showTranslationHint,
+        showAudio: this.showAudioHint,
+        showBackground: this.showBackgroundHint,
+      });
       this.render();
     });
 

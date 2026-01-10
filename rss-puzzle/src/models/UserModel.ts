@@ -1,3 +1,4 @@
+import { HintsService } from '../services/HintsService';
 import { StorageService } from '../services/StorageService';
 
 import type { User } from './types';
@@ -5,10 +6,7 @@ import type { User } from './types';
 export class UserModel {
   private currentUser: User | null = null;
 
-  // private readonly storageService: StorageService;
-
   constructor() {
-    // this.storageService = new StorageService();
     this.loadFromStorage();
   }
 
@@ -36,6 +34,7 @@ export class UserModel {
   public logout(): void {
     this.currentUser = null;
     StorageService.clearUser();
+    HintsService.resetHints();
   }
 
   private loadFromStorage(): void {
