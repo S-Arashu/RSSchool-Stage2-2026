@@ -20,6 +20,8 @@ export class GameView extends BaseView {
 
   private audioUrl = '';
 
+  private backgroundImageUrl = '';
+
   private showTranslationHint = true;
 
   private showAudioHint = true;
@@ -29,6 +31,10 @@ export class GameView extends BaseView {
   private isAudioPlaying = false;
 
   private currentAudio: HTMLAudioElement | null = null;
+
+  private completedSentences: { words: string[]; isKnown: boolean }[] = [];
+
+  private isRoundComplete = false;
 
   private logoutCallback: VoidCallback | null = null;
 
@@ -66,6 +72,10 @@ export class GameView extends BaseView {
     this.audioUrl = url;
   }
 
+  public setBackgroundImage(url: string): void {
+    this.backgroundImageUrl = url;
+  }
+
   public setShowTranslationHint(show: boolean): void {
     this.showTranslationHint = show;
   }
@@ -82,6 +92,14 @@ export class GameView extends BaseView {
     if (allCorrect) {
       this.isSentenceCorrect = true;
     }
+  }
+
+  public setCompletedSentences(sentences: { words: string[]; isKnown: boolean }[]): void {
+    this.completedSentences = sentences;
+  }
+
+  public setRoundComplete(complete: boolean): void {
+    this.isRoundComplete = complete;
   }
 
   public resetCheck(): void {
@@ -269,6 +287,39 @@ export class GameView extends BaseView {
       content.appendChild(hintSection);
     }
 
+    if (this.completedSentences.length > 0) {
+      const completedSection = createElement('div', {
+        className: 'completed-section',
+      });
+
+      const completedTitle = createElement('h2', {
+        className: 'section-title',
+        textContent: `Completed Sentences (${this.completedSentences.length}/10)`,
+      });
+
+      completedSection.appendChild(completedTitle);
+
+      this.completedSentences.forEach((sentence, sentenceIndex) => {
+        const sentenceRow = createElement('div', {
+          className: 'completed-sentence-row',
+        });
+
+        sentence.words.forEach((word, wordIndex) => {
+          const wordCard = this.createCompletedWordCard(
+            word,
+            wordIndex,
+            sentence.words.length,
+            sentenceIndex
+          );
+          sentenceRow.appendChild(wordCard);
+        });
+
+        completedSection.appendChild(sentenceRow);
+      });
+
+      content.appendChild(completedSection);
+    }
+
     const resultSection = createElement('div', {
       className: 'game-section',
     });
@@ -290,8 +341,8 @@ export class GameView extends BaseView {
       });
       resultBlock.appendChild(placeholder);
     } else {
-      this.resultWords.forEach((word) => {
-        const wordCard = this.createWordCard(word, true);
+      this.resultWords.forEach((word, index) => {
+        const wordCard = this.createWordCard(word, true, index);
         resultBlock.appendChild(wordCard);
       });
     }
@@ -314,7 +365,7 @@ export class GameView extends BaseView {
     });
 
     this.sourceWords.forEach((word) => {
-      const wordCard = this.createWordCard(word, false);
+      const wordCard = this.createWordCard(word, false, -1);
       sourceBlock.appendChild(wordCard);
     });
 
@@ -334,7 +385,7 @@ export class GameView extends BaseView {
     if (this.showContinueButton) {
       const continueButton = createElement('button', {
         className: 'control-button continue-button',
-        textContent: 'Continue',
+        textContent: this.isRoundComplete ? 'View Results' : 'Continue',
         attributes: { type: 'button' },
       }) as HTMLButtonElement;
 
@@ -380,8 +431,8 @@ export class GameView extends BaseView {
     this.container.appendChild(wrapper);
   }
 
-  private createWordCard(word: string, isFromResult: boolean): HTMLElement {
-    const index = this.resultWords.indexOf(word);
+  private createWordCard(word: string, isFromResult: boolean, wordIndex: number): HTMLElement {
+    const index = wordIndex >= 0 ? wordIndex : this.resultWords.indexOf(word);
     const isCorrect =
       this.isChecking && isFromResult && index !== -1 ? this.wordPositions[index] : null;
 
@@ -405,7 +456,22 @@ export class GameView extends BaseView {
         'data-word': word,
         draggable: 'true',
       },
-    });
+    }) as HTMLButtonElement;
+
+    if (isFromResult && this.backgroundImageUrl && index !== -1) {
+      const totalWords = this.resultWords.length;
+      const width = 100;
+
+      if (totalWords > 0) {
+        const widthPercent = totalWords * width;
+        const positionPercent = (index / totalWords) * width;
+
+        card.style.backgroundImage = `url("${this.backgroundImageUrl}")`;
+        card.style.backgroundSize = `${widthPercent}% 100%`;
+        card.style.backgroundPosition = `${positionPercent}% center`;
+        card.style.backgroundRepeat = 'no-repeat';
+      }
+    }
 
     card.addEventListener('click', () => {
       if (this.wordClickCallback) {
@@ -528,5 +594,33 @@ export class GameView extends BaseView {
         audioButton.classList.remove('playing');
       }
     }
+  }
+
+  private createCompletedWordCard(
+    word: string,
+    wordIndex: number,
+    totalWords: number,
+    sentenceIndex: number
+  ): HTMLElement {
+    const card = createElement('div', {
+      className: 'completed-word-card',
+      textContent: word,
+    });
+
+    if (this.backgroundImageUrl) {
+      const totalSentences = 10;
+      const bgSize = 100;
+
+      const posX = (wordIndex / totalWords) * bgSize;
+
+      const posY = (sentenceIndex / totalSentences) * bgSize;
+
+      card.style.backgroundImage = `url("${this.backgroundImageUrl}")`;
+      card.style.backgroundSize = `${totalWords * bgSize}% ${totalSentences * bgSize}%`;
+      card.style.backgroundPosition = `${posX}% ${posY}%`;
+      card.style.backgroundRepeat = 'no-repeat';
+    }
+
+    return card;
   }
 }

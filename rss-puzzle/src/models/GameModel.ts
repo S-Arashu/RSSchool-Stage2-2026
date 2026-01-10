@@ -9,6 +9,11 @@ export class GameModel {
 
   private resultWords: string[] = [];
 
+  private completedSentences: {
+    words: string[];
+    isKnown: boolean;
+  }[] = [];
+
   constructor(round: Round) {
     this.currentRound = round;
     this.initializeCurrentSentence();
@@ -114,6 +119,21 @@ export class GameModel {
     return this.resultWords.map((word, index) => word === correctWords[index]);
   }
 
+  public getBackgroundImageUrl(): string {
+    if (!this.currentRound) return '';
+    const url = `https://raw.githubusercontent.com/rolling-scopes-school/rss-puzzle-data/main/images/${this.currentRound.levelData.cutSrc}`;
+    return url;
+  }
+
+  public getImageInfo(): { author: string; year: string; name: string } | null {
+    if (!this.currentRound) return null;
+    return {
+      author: this.currentRound.levelData.author,
+      year: this.currentRound.levelData.year,
+      name: this.currentRound.levelData.name,
+    };
+  }
+
   public autoComplete(): void {
     const sentence = this.getCurrentSentence();
     if (!sentence) return;
@@ -122,5 +142,20 @@ export class GameModel {
 
     this.resultWords = correctWords;
     this.sourceWords = [];
+  }
+
+  public saveCompletedSentence(isKnown: boolean): void {
+    this.completedSentences.push({
+      words: [...this.resultWords],
+      isKnown,
+    });
+  }
+
+  public getCompletedSentences(): { words: string[]; isKnown: boolean }[] {
+    return this.completedSentences;
+  }
+
+  public isRoundComplete(): boolean {
+    return this.completedSentences.length === this.getTotalSentences();
   }
 }

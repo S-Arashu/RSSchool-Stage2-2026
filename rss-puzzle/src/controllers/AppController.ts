@@ -107,7 +107,15 @@ export class AppController {
         this.gameView.setAudioUrl(audioUrl);
       }
 
+      const backgroundImageUrl = this.gameModel.getBackgroundImageUrl();
+      if (backgroundImageUrl) {
+        this.gameView.setBackgroundImage(backgroundImageUrl);
+      }
+
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
+
+      this.gameView.setCompletedSentences([]);
+
       this.gameView.onLogout(() => {
         this.handleLogout();
       });
@@ -155,7 +163,15 @@ export class AppController {
     this.gameView.setWordPositions(positions);
 
     if (isCorrect) {
-      this.gameView.setShowContinueButton(true);
+      this.gameModel.saveCompletedSentence(true);
+
+      if (this.gameModel.isLastSentence()) {
+        this.gameView.setShowContinueButton(true);
+        this.gameView.setRoundComplete(true);
+      } else {
+        this.gameView.setShowContinueButton(true);
+        this.gameView.setRoundComplete(false);
+      }
     }
 
     this.gameView.render();
@@ -163,6 +179,11 @@ export class AppController {
 
   private handleContinue(): void {
     if (!this.gameModel || !this.gameView) return;
+
+    if (this.gameModel.isRoundComplete()) {
+      this.showMainScreen();
+      return;
+    }
 
     const hasNext = this.gameModel.nextSentence();
 
@@ -178,6 +199,9 @@ export class AppController {
 
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
       this.gameView.setShowContinueButton(false);
+
+      this.gameView.setCompletedSentences(this.gameModel.getCompletedSentences());
+
       this.gameView.render();
     } else {
       this.showMainScreen();
@@ -189,8 +213,18 @@ export class AppController {
 
     this.gameModel.autoComplete();
 
+    this.gameModel.saveCompletedSentence(false);
+
     this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
-    this.gameView.setShowContinueButton(true);
+
+    if (this.gameModel.isLastSentence()) {
+      this.gameView.setShowContinueButton(true);
+      this.gameView.setRoundComplete(true);
+    } else {
+      this.gameView.setShowContinueButton(true);
+      this.gameView.setRoundComplete(false);
+    }
+
     this.gameView.render();
   }
 
