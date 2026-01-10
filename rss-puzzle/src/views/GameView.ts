@@ -26,6 +26,8 @@ export class GameView extends BaseView {
 
   private showAudioHint = true;
 
+  private showBackgroundHint = true;
+
   private isSentenceCorrect = false;
 
   private isAudioPlaying = false;
@@ -100,6 +102,10 @@ export class GameView extends BaseView {
 
   public setRoundComplete(complete: boolean): void {
     this.isRoundComplete = complete;
+  }
+
+  public setShowBackgroundHint(show: boolean): void {
+    this.showBackgroundHint = show;
   }
 
   public resetCheck(): void {
@@ -234,6 +240,38 @@ export class GameView extends BaseView {
     audioToggle.appendChild(audioLabel);
 
     hintsPanel.appendChild(audioToggle);
+
+    const backgroundToggle = createElement('div', {
+      className: 'hint-toggle',
+    });
+
+    const backgroundLabel = createElement('label', {
+      className: 'toggle-label',
+      textContent: 'Show Background Image',
+    });
+
+    const backgroundCheckbox = createElement('input', {
+      className: 'toggle-checkbox',
+      attributes: {
+        type: 'checkbox',
+        ...(this.showBackgroundHint ? { checked: 'true' } : {}),
+      },
+    }) as HTMLInputElement;
+
+    backgroundCheckbox.addEventListener('change', () => {
+      this.showBackgroundHint = backgroundCheckbox.checked;
+      this.render();
+    });
+
+    const backgroundToggleSwitch = createElement('span', {
+      className: 'toggle-switch',
+    });
+
+    backgroundLabel.appendChild(backgroundCheckbox);
+    backgroundLabel.appendChild(backgroundToggleSwitch);
+    backgroundToggle.appendChild(backgroundLabel);
+
+    hintsPanel.appendChild(backgroundToggle);
     content.appendChild(hintsPanel);
 
     if (this.translationText && (this.showTranslationHint || this.isSentenceCorrect)) {
@@ -458,7 +496,13 @@ export class GameView extends BaseView {
       },
     }) as HTMLButtonElement;
 
-    if (isFromResult && this.backgroundImageUrl && index !== -1) {
+    const shouldShowBackground =
+      isFromResult &&
+      this.backgroundImageUrl &&
+      index !== -1 &&
+      (this.showBackgroundHint || this.isSentenceCorrect);
+
+    if (shouldShowBackground) {
       const totalWords = this.resultWords.length;
       const width = 100;
 
