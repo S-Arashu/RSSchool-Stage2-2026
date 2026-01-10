@@ -30,6 +30,12 @@ export interface WordCollection {
   rounds: Round[];
 }
 
+export interface HintsState {
+  showTranslation: boolean;
+  showAudio: boolean;
+  showBackground: boolean;
+}
+
 export type VoidCallback = () => void;
 
 export type UserCallback = (firstName: string, lastName: string) => void;
