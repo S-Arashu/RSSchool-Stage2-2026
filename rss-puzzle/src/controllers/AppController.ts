@@ -1,6 +1,7 @@
 import { GameModel } from '../models/GameModel';
 import { UserModel } from '../models/UserModel';
 import { DataService } from '../services/DataService';
+import { ProgressService } from '../services/ProgressService';
 import { GameView } from '../views/GameView';
 import { LevelSelectionView } from '../views/LevelSelectionView';
 import { LoginView } from '../views/LoginView';
@@ -194,7 +195,8 @@ export class AppController {
     if (!this.gameModel || !this.gameView) return;
 
     if (this.gameModel.isRoundComplete()) {
-      this.showMainScreen();
+      ProgressService.saveRoundCompletion(this.currentLevel, this.currentRound);
+      this.showLevelSelectionScreen();
       return;
     }
 
