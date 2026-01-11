@@ -1,5 +1,5 @@
 import { HintsService } from '../services/HintsService';
-import { ProgressService } from '../services/ProgressService';
+// import { ProgressService } from '../services/ProgressService';
 import { StorageService } from '../services/StorageService';
 
 import type { User } from './types';
@@ -36,7 +36,7 @@ export class UserModel {
     this.currentUser = null;
     StorageService.clearUser();
     HintsService.resetHints();
-    ProgressService.resetProgress();
+    // ProgressService.resetProgress();
   }
 
   private loadFromStorage(): void {

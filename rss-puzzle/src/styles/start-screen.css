@@ -84,3 +84,19 @@
 .start-button:active {
   transform: translateY(0);
 }
+
+.progress-info {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: linear-gradient(135deg, rgba(72, 187, 120, 0.1), rgba(56, 161, 105, 0.1));
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius-md);
+}
+
+.progress-text {
+  color: var(--color-success);
+  font-weight: 600;
+  font-size: var(--font-size-md);
+  text-align: center;
+  margin: 0;
+}
