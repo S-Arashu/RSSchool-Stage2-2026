@@ -53,7 +53,6 @@ export class GameModel {
   public moveWordToResult(word: string): boolean {
     const wordIndex = this.sourceWords.indexOf(word);
     if (wordIndex === -1) return false;
-
     this.sourceWords.splice(wordIndex, 1);
     this.resultWords.push(word);
     return true;
@@ -62,7 +61,6 @@ export class GameModel {
   public moveWordToSource(word: string): boolean {
     const wordIndex = this.resultWords.indexOf(word);
     if (wordIndex === -1) return false;
-
     this.resultWords.splice(wordIndex, 1);
     this.sourceWords.push(word);
     return true;
@@ -79,11 +77,8 @@ export class GameModel {
   public checkSentence(): boolean {
     const sentence = this.getCurrentSentence();
     if (!sentence) return false;
-
     if (this.sourceWords.length !== 0) return false;
-
     const assembled = this.resultWords.join(' ');
-
     return assembled === sentence.textExample;
   }
 
@@ -93,15 +88,12 @@ export class GameModel {
 
   public nextSentence(): boolean {
     if (!this.currentRound) return false;
-
     const totalSentences = this.currentRound.words.length;
-
     if (this.currentSentenceIndex < totalSentences - 1) {
       this.currentSentenceIndex += 1;
       this.initializeCurrentSentence();
       return true;
     }
-
     return false;
   }
 
@@ -113,15 +105,17 @@ export class GameModel {
   public checkWordPositions(): boolean[] {
     const sentence = this.getCurrentSentence();
     if (!sentence) return [];
-
     const correctWords = sentence.textExample.split(' ');
-
     return this.resultWords.map((word, index) => word === correctWords[index]);
   }
 
   public getBackgroundImageUrl(): string {
-    if (!this.currentRound) return '';
-    const url = `https://raw.githubusercontent.com/rolling-scopes-school/rss-puzzle-data/main/images/${this.currentRound.levelData.cutSrc}`;
+    if (!this.currentRound) {
+      return '';
+    }
+    const { cutSrc } = this.currentRound.levelData;
+    if (!cutSrc) return '';
+    const url = `https://raw.githubusercontent.com/rolling-scopes-school/rss-puzzle-data/main/images/${cutSrc}`;
     return url;
   }
 
@@ -137,9 +131,7 @@ export class GameModel {
   public autoComplete(): void {
     const sentence = this.getCurrentSentence();
     if (!sentence) return;
-
     const correctWords = sentence.textExample.split(' ');
-
     this.resultWords = correctWords;
     this.sourceWords = [];
   }
