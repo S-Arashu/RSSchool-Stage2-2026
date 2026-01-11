@@ -92,30 +92,48 @@ export class AppController {
 
   private async showGameScreen(): Promise<void> {
     this.destroyAllViews();
+
     try {
       const levelData = await this.dataService.loadLevel(this.currentLevel);
+
       if (!levelData.rounds || levelData.rounds.length === 0) {
         throw new Error('No rounds available');
       }
+
       const selectedRound = levelData.rounds[this.currentRound];
       if (!selectedRound) {
         throw new Error(`Round ${this.currentRound} not found in level ${this.currentLevel}`);
       }
+
       this.gameModel = new GameModel(selectedRound);
+
       this.gameView = new GameView(this.appContainer);
       this.gameView.setUserName(this.userModel.getFullName());
+
       const currentSentence = this.gameModel.getCurrentSentence();
       if (currentSentence) {
         this.gameView.setTranslation(currentSentence.textExampleTranslate);
         const audioUrl = DataService.getAudioUrl(currentSentence.audioExample);
         this.gameView.setAudioUrl(audioUrl);
       }
+
       const backgroundImageUrl = this.gameModel.getBackgroundImageUrl();
       if (backgroundImageUrl) {
         this.gameView.setBackgroundImage(backgroundImageUrl);
       }
+
+      // НОВОЕ: передаём информацию об изображении
+      const imageInfo = this.gameModel.getImageInfo();
+      if (imageInfo) {
+        this.gameView.setImageInfo(imageInfo);
+      }
+
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
       this.gameView.setCompletedSentences([]);
+
+      // НОВОЕ: сбрасываем флаг полной картины при старте раунда
+      this.gameView.setShowFullImage(false);
+
       this.gameView.onLogout(() => {
         this.handleLogout();
       });
@@ -131,10 +149,13 @@ export class AppController {
       this.gameView.onAutoComplete(() => {
         this.handleAutoComplete();
       });
+      this.gameView.onReturnToLevelSelection(() => {
+        this.showLevelSelectionScreen();
+      });
       this.gameView.render();
     } catch (error) {
       this.showLevelSelectionScreen();
-      throw new Error(`Failed to load game data: ${error}`);
+      throw new Error(`Error in showGameScreen: ${error}`);
     }
   }
 
@@ -171,23 +192,36 @@ export class AppController {
 
   private handleContinue(): void {
     if (!this.gameModel || !this.gameView) return;
+
     if (this.gameModel.isRoundComplete()) {
+      this.gameView.setShowFullImage(true);
+      const imageInfo = this.gameModel.getImageInfo();
+      if (imageInfo) {
+        this.gameView.setImageInfo(imageInfo);
+      }
+      this.gameView.render();
+
       ProgressService.saveRoundCompletion(this.currentLevel, this.currentRound);
-      this.showLevelSelectionScreen();
       return;
     }
+
     const hasNext = this.gameModel.nextSentence();
+
     if (hasNext) {
       this.gameView.resetCheck();
+
       const currentSentence = this.gameModel.getCurrentSentence();
       if (currentSentence) {
         this.gameView.setTranslation(currentSentence.textExampleTranslate);
         const audioUrl = DataService.getAudioUrl(currentSentence.audioExample);
         this.gameView.setAudioUrl(audioUrl);
       }
+
       this.gameView.setWords(this.gameModel.getSourceWords(), this.gameModel.getResultWords());
       this.gameView.setShowContinueButton(false);
+
       this.gameView.setCompletedSentences(this.gameModel.getCompletedSentences());
+
       this.gameView.render();
     } else {
       this.showLevelSelectionScreen();
