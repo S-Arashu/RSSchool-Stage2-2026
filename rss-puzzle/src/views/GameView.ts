@@ -39,6 +39,10 @@ export class GameView extends BaseView {
 
   private isRoundComplete = false;
 
+  private showFullImage = false;
+
+  private imageInfo: { author: string; year: string; name: string } | null = null;
+
   private logoutCallback: VoidCallback | null = null;
 
   private wordClickCallback: ((word: string, isFromResult: boolean) => void) | null = null;
@@ -48,6 +52,8 @@ export class GameView extends BaseView {
   private checkCallback: VoidCallback | null = null;
 
   private autoCompleteCallback: VoidCallback | null = null;
+
+  private returnToLevelSelectionCallback: VoidCallback | null = null;
 
   constructor(parentElement: HTMLElement) {
     super(parentElement, 'game-screen');
@@ -117,6 +123,14 @@ export class GameView extends BaseView {
     this.showBackgroundHint = show;
   }
 
+  public setImageInfo(info: { author: string; year: string; name: string } | null): void {
+    this.imageInfo = info;
+  }
+
+  public setShowFullImage(show: boolean): void {
+    this.showFullImage = show;
+  }
+
   public resetCheck(): void {
     this.isChecking = false;
     this.wordPositions = [];
@@ -141,6 +155,10 @@ export class GameView extends BaseView {
 
   public onAutoComplete(callback: VoidCallback): void {
     this.autoCompleteCallback = callback;
+  }
+
+  public onReturnToLevelSelection(callback: VoidCallback): void {
+    this.returnToLevelSelectionCallback = callback;
   }
 
   public render(): void {
@@ -351,19 +369,20 @@ export class GameView extends BaseView {
 
     if (this.completedSentences.length > 0) {
       const completedSection = createElement('div', {
-        className: 'completed-section',
+        className: `completed-section ${this.showFullImage ? 'full-image-mode' : ''}`,
       });
 
-      const completedTitle = createElement('h2', {
-        className: 'section-title',
-        textContent: `Completed Sentences (${this.completedSentences.length}/10)`,
-      });
-
-      completedSection.appendChild(completedTitle);
+      if (!this.showFullImage) {
+        const completedTitle = createElement('h2', {
+          className: 'section-title',
+          textContent: `Completed Sentences (${this.completedSentences.length}/10)`,
+        });
+        completedSection.appendChild(completedTitle);
+      }
 
       this.completedSentences.forEach((sentence, sentenceIndex) => {
         const sentenceRow = createElement('div', {
-          className: 'completed-sentence-row',
+          className: `completed-sentence-row ${this.showFullImage ? 'full-image' : ''}`,
         });
 
         sentence.words.forEach((word, wordIndex) => {
@@ -379,80 +398,189 @@ export class GameView extends BaseView {
         completedSection.appendChild(sentenceRow);
       });
 
+      if (this.showFullImage && this.imageInfo) {
+        const imageInfoSection = createElement('div', {
+          className: 'image-info-section',
+        });
+
+        const imageInfoTitle = createElement('h3', {
+          className: 'image-info-title',
+          textContent: 'Artwork Information',
+        });
+
+        const imageInfoContent = createElement('div', {
+          className: 'image-info-content',
+        });
+
+        const imageName = createElement('p', {
+          className: 'image-info-item',
+        });
+        const nameLabel = createElement('span', {
+          className: 'image-info-label',
+          textContent: 'Title: ',
+        });
+        const nameValue = createElement('span', {
+          className: 'image-info-value',
+          textContent: this.imageInfo.name,
+        });
+        imageName.appendChild(nameLabel);
+        imageName.appendChild(nameValue);
+
+        const imageAuthor = createElement('p', {
+          className: 'image-info-item',
+        });
+        const authorLabel = createElement('span', {
+          className: 'image-info-label',
+          textContent: 'Author: ',
+        });
+        const authorValue = createElement('span', {
+          className: 'image-info-value',
+          textContent: this.imageInfo.author,
+        });
+        imageAuthor.appendChild(authorLabel);
+        imageAuthor.appendChild(authorValue);
+
+        const imageYear = createElement('p', {
+          className: 'image-info-item',
+        });
+        const yearLabel = createElement('span', {
+          className: 'image-info-label',
+          textContent: 'Year: ',
+        });
+        const yearValue = createElement('span', {
+          className: 'image-info-value',
+          textContent: this.imageInfo.year,
+        });
+        imageYear.appendChild(yearLabel);
+        imageYear.appendChild(yearValue);
+
+        imageInfoContent.appendChild(imageName);
+        imageInfoContent.appendChild(imageAuthor);
+        imageInfoContent.appendChild(imageYear);
+
+        imageInfoSection.appendChild(imageInfoTitle);
+        imageInfoSection.appendChild(imageInfoContent);
+
+        completedSection.appendChild(imageInfoSection);
+      }
+
       content.appendChild(completedSection);
+
+      // const completedTitle = createElement('h2', {
+      //   className: 'section-title',
+      //   textContent: `Completed Sentences (${this.completedSentences.length}/10)`,
+      // });
+
+      // completedSection.appendChild(completedTitle);
+
+      // this.completedSentences.forEach((sentence, sentenceIndex) => {
+      //   const sentenceRow = createElement('div', {
+      //     className: 'completed-sentence-row',
+      //   });
+
+      //   sentence.words.forEach((word, wordIndex) => {
+      //     const wordCard = this.createCompletedWordCard(
+      //       word,
+      //       wordIndex,
+      //       sentence.words.length,
+      //       sentenceIndex
+      //     );
+      //     sentenceRow.appendChild(wordCard);
+      //   });
+
+      //   completedSection.appendChild(sentenceRow);
+      // });
+
+      // content.appendChild(completedSection);
     }
 
-    const resultSection = createElement('div', {
-      className: 'game-section',
-    });
-
-    const resultTitle = createElement('h2', {
-      className: 'section-title',
-      textContent: 'Result',
-    });
-
-    const resultBlock = createElement('div', {
-      className: 'word-block result-block',
-      attributes: { 'data-block': 'result' },
-    });
-
-    if (this.resultWords.length === 0) {
-      const placeholder = createElement('div', {
-        className: 'block-placeholder',
-        textContent: 'Click words below to build a sentence',
+    if (!this.showFullImage) {
+      const resultSection = createElement('div', {
+        className: 'game-section',
       });
-      resultBlock.appendChild(placeholder);
-    } else {
-      this.resultWords.forEach((word, index) => {
-        const wordCard = this.createWordCard(word, true, index);
-        resultBlock.appendChild(wordCard);
+
+      const resultTitle = createElement('h2', {
+        className: 'section-title',
+        textContent: 'Result',
       });
+
+      const resultBlock = createElement('div', {
+        className: 'word-block result-block',
+        attributes: { 'data-block': 'result' },
+      });
+
+      if (this.resultWords.length === 0) {
+        const placeholder = createElement('div', {
+          className: 'block-placeholder',
+          textContent: 'Click words below to build a sentence',
+        });
+        resultBlock.appendChild(placeholder);
+      } else {
+        this.resultWords.forEach((word, index) => {
+          const wordCard = this.createWordCard(word, true, index);
+          resultBlock.appendChild(wordCard);
+        });
+      }
+
+      resultSection.appendChild(resultTitle);
+      resultSection.appendChild(resultBlock);
+
+      const sourceSection = createElement('div', {
+        className: 'game-section',
+      });
+
+      const sourceTitle = createElement('h2', {
+        className: 'section-title',
+        textContent: 'Words',
+      });
+
+      const sourceBlock = createElement('div', {
+        className: 'word-block source-block',
+        attributes: { 'data-block': 'source' },
+      });
+
+      this.sourceWords.forEach((word) => {
+        const wordCard = this.createWordCard(word, false, -1);
+        sourceBlock.appendChild(wordCard);
+      });
+
+      sourceSection.appendChild(sourceTitle);
+      sourceSection.appendChild(sourceBlock);
+
+      this.addDropHandlers(resultBlock, true);
+      this.addDropHandlers(sourceBlock, false);
+
+      content.appendChild(resultSection);
+      content.appendChild(sourceSection);
     }
-
-    resultSection.appendChild(resultTitle);
-    resultSection.appendChild(resultBlock);
-
-    const sourceSection = createElement('div', {
-      className: 'game-section',
-    });
-
-    const sourceTitle = createElement('h2', {
-      className: 'section-title',
-      textContent: 'Words',
-    });
-
-    const sourceBlock = createElement('div', {
-      className: 'word-block source-block',
-      attributes: { 'data-block': 'source' },
-    });
-
-    this.sourceWords.forEach((word) => {
-      const wordCard = this.createWordCard(word, false, -1);
-      sourceBlock.appendChild(wordCard);
-    });
-
-    sourceSection.appendChild(sourceTitle);
-    sourceSection.appendChild(sourceBlock);
-
-    this.addDropHandlers(resultBlock, true);
-    this.addDropHandlers(sourceBlock, false);
-
-    content.appendChild(resultSection);
-    content.appendChild(sourceSection);
 
     const controlPanel = createElement('div', {
       className: 'control-panel',
     });
 
     if (this.showContinueButton) {
+      let buttonText: string;
+
+      if (this.showFullImage) {
+        buttonText = 'Next Round';
+      } else if (this.isRoundComplete) {
+        buttonText = 'View Results';
+      } else {
+        buttonText = 'Continue';
+      }
+
       const continueButton = createElement('button', {
         className: 'control-button continue-button',
-        textContent: this.isRoundComplete ? 'View Results' : 'Continue',
+        textContent: buttonText,
         attributes: { type: 'button' },
       }) as HTMLButtonElement;
 
       continueButton.addEventListener('click', () => {
-        this.handleContinue();
+        if (this.showFullImage && this.returnToLevelSelectionCallback) {
+          this.returnToLevelSelectionCallback();
+        } else {
+          this.handleContinue();
+        }
       });
 
       controlPanel.appendChild(continueButton);
