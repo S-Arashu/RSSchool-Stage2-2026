@@ -1,3 +1,13 @@
-import './style.css';
+import { router } from './router/Router';
+import { GarageController } from './controllers/GarageController';
+import { WinnersController } from './controllers/WinnersController';
+import './styles/main.css';
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `Hi app`;
+const garageController = new GarageController();
+const winnersController = new WinnersController();
+
+router.addRoute('/garage', garageController);
+router.addRoute('/', garageController);
+router.addRoute('/winners', winnersController);
+
+router.init();
