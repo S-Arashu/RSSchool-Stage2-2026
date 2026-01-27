@@ -67,7 +67,14 @@ export class CarForm {
     const color = this.colorInput.value;
 
     if (!name) {
-      alert('Please enter car name');
+      const results = createElement('div', {
+        textContent: 'Please enter car name',
+        className: 'check',
+      }) as HTMLDivElement;
+      const top = 250;
+      results.style.top = top + window.pageYOffset + 'px';
+      document.body.append(results);
+      setTimeout(() => results.remove(), 2000);
       return;
     }
 

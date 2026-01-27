@@ -211,4 +211,67 @@ export class GarageView extends BaseView {
     this.totalCarsSpan.textContent = String(totalCars);
     this.pageNumberSpan.textContent = String(currentPage);
   }
+
+  updateCarProgress(carId: number, progress: number): void {
+    const carCard = this.carsContainer.querySelector(
+      `.car-card[data-car-id="${carId}"]`
+    ) as HTMLElement;
+    if (!carCard) return;
+
+    const road = carCard.querySelector('.road') as HTMLElement;
+    const carIcon = carCard.querySelector('.car-icon') as HTMLElement;
+    const padding = 32;
+
+    if (road && carIcon) {
+      const roadWidth = road.offsetWidth;
+      const carWidth = carIcon.offsetWidth;
+      const finishFlag = road.querySelector('.finish-flag') as HTMLElement;
+      const flagWidth = finishFlag ? finishFlag.offsetWidth : 0;
+
+      const maxDistance = roadWidth - carWidth - flagWidth - padding;
+      const newPosition = progress * maxDistance;
+
+      carIcon.style.left = `${newPosition}px`;
+    }
+  }
+
+  resetCarPosition(carId: number): void {
+    const carCard = this.carsContainer.querySelector(
+      `.car-card[data-car-id="${carId}"]`
+    ) as HTMLElement;
+    if (!carCard) return;
+
+    const carIcon = carCard.querySelector('.car-icon') as HTMLElement;
+    if (carIcon) {
+      carIcon.style.left = '0px';
+    }
+
+    const startBtn = carCard.querySelector('.btn-start') as HTMLButtonElement;
+    const stopBtn = carCard.querySelector('.btn-stop') as HTMLButtonElement;
+
+    if (startBtn) startBtn.removeAttribute('disabled');
+    if (stopBtn) stopBtn.setAttribute('disabled', 'true');
+  }
+
+  disableRaceControls(): void {
+    this.raceBtn.setAttribute('disabled', 'true');
+    this.generateBtn.setAttribute('disabled', 'true');
+  }
+
+  enableRaceControls(): void {
+    this.raceBtn.removeAttribute('disabled');
+    this.generateBtn.removeAttribute('disabled');
+  }
+
+  enableAllStartButtons(): void {
+    const startButtons = this.carsContainer.querySelectorAll('.btn-start');
+    for (const button of startButtons) {
+      (button as HTMLButtonElement).removeAttribute('disabled');
+    }
+
+    const stopButtons = this.carsContainer.querySelectorAll('.btn-stop');
+    for (const button of stopButtons) {
+      (button as HTMLButtonElement).setAttribute('disabled', 'true');
+    }
+  }
 }

@@ -1,16 +1,21 @@
 import { GarageView } from '../views/GarageView';
 import { CarModel } from '../models/Car.model';
+import { RaceModel } from '../models/Race.model';
 import { router } from '../router/Router';
+import { apiService } from '../services/api.service';
+import { createElement } from '../utils/createElement';
 
 const GENERATE_CARS_COUNT = 100;
 
 export class GarageController {
   private view: GarageView;
-  private model: CarModel;
+  private carModel: CarModel;
+  private raceModel: RaceModel;
 
   constructor() {
     this.view = new GarageView();
-    this.model = new CarModel();
+    this.carModel = new CarModel();
+    this.raceModel = new RaceModel();
     this.setupCallbacks();
   }
 
@@ -19,6 +24,10 @@ export class GarageController {
       onCreateCar: (name, color) => this.handleCreateCar(name, color),
       onUpdateCar: (id, name, color) => this.handleUpdateCar(id, name, color),
       onDeleteCar: (id) => this.handleDeleteCar(id),
+      onStartCar: (id) => this.handleStartCar(id),
+      onStopCar: (id) => this.handleStopCar(id),
+      onRace: () => this.handleRace(),
+      onReset: () => this.handleReset(),
       onGenerate: () => this.handleGenerateCars(),
       onPageChange: (page) => this.handlePageChange(page),
     });
@@ -31,14 +40,14 @@ export class GarageController {
   }
 
   private async loadCars(): Promise<void> {
-    await this.model.loadCars(this.model.getCurrentPage());
+    await this.carModel.loadCars(this.carModel.getCurrentPage());
     this.updateView();
   }
 
   private updateView(): void {
-    const cars = this.model.getCars();
-    const totalCars = this.model.getTotalCars();
-    const currentPage = this.model.getCurrentPage();
+    const cars = this.carModel.getCars();
+    const totalCars = this.carModel.getTotalCars();
+    const currentPage = this.carModel.getCurrentPage();
 
     this.view.renderCars(cars);
     this.view.renderPagination(currentPage, totalCars);
@@ -46,34 +55,100 @@ export class GarageController {
   }
 
   private async handleCreateCar(name: string, color: string): Promise<void> {
-    await this.model.createCar(name, color);
+    await this.carModel.createCar(name, color);
     this.updateView();
   }
 
   private async handleUpdateCar(id: number, name: string, color: string): Promise<void> {
-    await this.model.updateCar(id, name, color);
+    await this.carModel.updateCar(id, name, color);
     this.updateView();
   }
 
   private async handleDeleteCar(id: number): Promise<void> {
-    const confirmed = confirm('Are you sure you want to delete this car?');
-    if (!confirmed) return;
+    // const confirmed = confirm('Are you sure you want to delete this car?');
+    // if (!confirmed) return;
 
-    await this.model.deleteCar(id);
+    await this.carModel.deleteCar(id);
+    await apiService.deleteWinner(id).catch(() => {});
     this.updateView();
   }
 
+  private async handleStartCar(id: number): Promise<void> {
+    try {
+      await this.raceModel.startCar(id, (carId, progress) => {
+        this.view.updateCarProgress(carId, progress);
+      });
+    } catch (error) {
+      console.error(`Failed to start car ${id}:`, error);
+    }
+  }
+  private async handleStopCar(id: number): Promise<void> {
+    await this.raceModel.stopCar(id);
+    this.view.resetCarPosition(id);
+  }
+  private async handleRace(): Promise<void> {
+    const cars = this.carModel.getCars();
+    this.view.disableRaceControls();
+    const racePromises = cars.map(async (car) => {
+      const result = await this.raceModel.startCar(car.id, (carId, progress) => {
+        this.view.updateCarProgress(carId, progress);
+      });
+      return { carId: car.id, ...result };
+    });
+
+    const results = await Promise.all(racePromises);
+    const winner = results.find((result) => result.success);
+
+    if (winner) {
+      const car = cars.find((c) => c.id === winner.carId);
+      if (car) {
+        const results = createElement('div', {
+          textContent: `${car.name} wins! Time: ${winner.time.toFixed(2)}s`,
+          className: 'race-results',
+        }) as HTMLDivElement;
+        const top = 250;
+        results.style.top = top + window.pageYOffset + 'px';
+        document.body.append(results);
+        setTimeout(() => results.remove(), 5000);
+        await apiService.saveWinner(winner.carId, winner.time);
+      }
+    } else {
+      const results = createElement('div', {
+        textContent: 'No winner - all cars broke down!',
+        className: 'race-results',
+      }) as HTMLDivElement;
+      const top = 250;
+      results.style.top = top + window.pageYOffset + 'px';
+      document.body.append(results);
+      setTimeout(() => results.remove(), 5000);
+    }
+
+    this.view.enableRaceControls();
+  }
+  private async handleReset(): Promise<void> {
+    const cars = this.carModel.getCars();
+    for (const car of cars) {
+      if (this.raceModel.isCarRunning(car.id)) {
+        await this.raceModel.stopCar(car.id);
+      }
+      this.view.resetCarPosition(car.id);
+    }
+
+    this.view.enableAllStartButtons();
+  }
+
   private async handleGenerateCars(): Promise<void> {
-    await this.model.generateRandomCars(GENERATE_CARS_COUNT);
+    this.carModel.generateRandomCars(GENERATE_CARS_COUNT);
     this.updateView();
   }
 
   private async handlePageChange(page: number): Promise<void> {
-    await this.model.loadCars(page);
+    await this.carModel.loadCars(page);
     this.updateView();
   }
 
   destroy(): void {
+    this.raceModel.stopAllCars();
     this.view.remove();
   }
 }
