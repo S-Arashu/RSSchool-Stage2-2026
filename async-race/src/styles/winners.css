@@ -1,0 +1,161 @@
+.winners-page {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.winners-header {
+  margin-bottom: 2rem;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 2rem;
+}
+
+.winners-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.winners-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.winners-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.winners-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background-color 0.2s;
+}
+
+.winners-table th.sortable:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.winners-table th.sortable::after {
+  content: '⇅';
+  margin-left: 0.5rem;
+  opacity: 0.5;
+}
+
+.winners-table th.sort-asc::after {
+  content: '↑';
+  opacity: 1;
+}
+
+.winners-table th.sort-desc::after {
+  content: '↓';
+  opacity: 1;
+}
+
+.winners-table tbody tr {
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.2s;
+}
+
+.winners-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.winners-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.winners-table td {
+  padding: 1rem;
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.cell-number {
+  font-weight: bold;
+  color: #667eea;
+  font-size: 1.1rem;
+}
+
+.cell-car {
+  text-align: center;
+}
+
+.car-icon-small {
+  font-size: 2rem;
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.cell-name {
+  font-weight: 600;
+  color: #333;
+}
+
+.cell-wins {
+  font-weight: bold;
+  color: #4caf50;
+}
+
+.cell-time {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  color: #ff6b6b;
+}
+
+.cell-actions {
+  text-align: center;
+}
+
+.btn-delete-winner {
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-delete-winner:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(244, 67, 54, 0.4);
+}
+
+.winners-table tbody:empty::after {
+  content: 'No winners yet. Start racing!';
+  display: block;
+  text-align: center;
+  padding: 3rem;
+  color: #999;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .winners-table {
+    font-size: 0.85rem;
+  }
+
+  .winners-table th,
+  .winners-table td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .car-icon-small {
+    font-size: 1.5rem;
+  }
+}

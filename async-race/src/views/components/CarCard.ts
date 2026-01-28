@@ -1,9 +1,11 @@
 import { createElement } from '../../utils/createElement';
+import { createCarSvg, updateCarSvgColor } from '../../utils/carIcon';
 import type { Car } from '../../types';
 
 export class CarCard {
   private car: Car;
   private element: HTMLElement;
+  private carSvg: SVGElement;
   private onSelect?: (car: Car) => void;
   private onRemove?: (id: number) => void;
   private onStart?: (id: number) => void;
@@ -23,6 +25,7 @@ export class CarCard {
     this.onRemove = callbacks.onRemove;
     this.onStart = callbacks.onStart;
     this.onStop = callbacks.onStop;
+    this.carSvg = createCarSvg(car.color);
     this.element = this.render();
   }
 
@@ -122,18 +125,18 @@ export class CarCard {
   private createRoad(): HTMLElement {
     const road = createElement('div', { className: 'road' });
 
-    const carIcon = createElement('div', {
+    const carIconWrapper = createElement('div', {
       className: 'car-icon',
-      textContent: '🚗',
-      attributes: { style: `color: ${this.car.color}` },
     });
+
+    carIconWrapper.append(this.carSvg);
 
     const finishFlag = createElement('div', {
       className: 'finish-flag',
       textContent: '🏁',
     });
 
-    road.append(carIcon, finishFlag);
+    road.append(carIconWrapper, finishFlag);
 
     return road;
   }
@@ -144,6 +147,11 @@ export class CarCard {
 
   getCarIcon(): HTMLElement | null {
     return this.element.querySelector('.car-icon');
+  }
+
+  updateCarColor(color: string): void {
+    this.car.color = color;
+    updateCarSvgColor(this.carSvg, color);
   }
 
   enableStart(): void {
