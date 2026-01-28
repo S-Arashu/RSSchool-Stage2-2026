@@ -274,4 +274,13 @@ export class GarageView extends BaseView {
       (button as HTMLButtonElement).setAttribute('disabled', 'true');
     }
   }
+
+  setGenerateButtonState(disabled: boolean, text: string): void {
+    if (disabled) {
+      this.generateBtn.setAttribute('disabled', 'true');
+    } else {
+      this.generateBtn.removeAttribute('disabled');
+    }
+    this.generateBtn.textContent = text;
+  }
 }

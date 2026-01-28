@@ -3,7 +3,8 @@ import { CarModel } from '../models/Car.model';
 import { RaceModel } from '../models/Race.model';
 import { router } from '../router/Router';
 import { apiService } from '../services/api.service';
-import { createElement } from '../utils/createElement';
+// import { createElement } from '../utils/createElement';
+import { showNotification } from '../utils/helpers';
 
 const GENERATE_CARS_COUNT = 100;
 
@@ -55,8 +56,14 @@ export class GarageController {
   }
 
   private async handleCreateCar(name: string, color: string): Promise<void> {
-    await this.carModel.createCar(name, color);
-    this.updateView();
+    try {
+      await this.carModel.createCar(name, color);
+      this.updateView();
+      showNotification(`Car "${name}" created successfully!`, 'success');
+    } catch (error) {
+      console.error('Failed to create car:', error);
+      showNotification('Failed to create car', 'error');
+    }
   }
 
   private async handleUpdateCar(id: number, name: string, color: string): Promise<void> {
@@ -75,56 +82,68 @@ export class GarageController {
 
   private async handleStartCar(id: number): Promise<void> {
     try {
-      await this.raceModel.startCar(id, (carId, progress) => {
+      const result = await this.raceModel.startCar(id, (carId, progress) => {
         this.view.updateCarProgress(carId, progress);
       });
+
+      if (!result.success) {
+        showNotification(`Car ${id} engine broke down!`, 'error');
+      }
     } catch (error) {
       console.error(`Failed to start car ${id}:`, error);
+      showNotification('Failed to start car', 'error');
     }
   }
+
   private async handleStopCar(id: number): Promise<void> {
     await this.raceModel.stopCar(id);
     this.view.resetCarPosition(id);
   }
+
   private async handleRace(): Promise<void> {
     const cars = this.carModel.getCars();
-    this.view.disableRaceControls();
-    const racePromises = cars.map(async (car) => {
-      const result = await this.raceModel.startCar(car.id, (carId, progress) => {
-        this.view.updateCarProgress(carId, progress);
-      });
-      return { carId: car.id, ...result };
-    });
 
-    const results = await Promise.all(racePromises);
-    const winner = results.find((result) => result.success);
-
-    if (winner) {
-      const car = cars.find((c) => c.id === winner.carId);
-      if (car) {
-        const results = createElement('div', {
-          textContent: `${car.name} wins! Time: ${winner.time.toFixed(2)}s`,
-          className: 'race-results',
-        }) as HTMLDivElement;
-        const top = 250;
-        results.style.top = top + window.pageYOffset + 'px';
-        document.body.append(results);
-        setTimeout(() => results.remove(), 5000);
-        await apiService.saveWinner(winner.carId, winner.time);
-      }
-    } else {
-      const results = createElement('div', {
-        textContent: 'No winner - all cars broke down!',
-        className: 'race-results',
-      }) as HTMLDivElement;
-      const top = 250;
-      results.style.top = top + window.pageYOffset + 'px';
-      document.body.append(results);
-      setTimeout(() => results.remove(), 5000);
+    if (cars.length === 0) {
+      showNotification('No cars in the garage!', 'error');
+      return;
     }
 
-    this.view.enableRaceControls();
+    this.view.disableRaceControls();
+
+    try {
+      const racePromises = cars.map(async (car) => {
+        try {
+          const result = await this.raceModel.startCar(car.id, (carId, progress) => {
+            this.view.updateCarProgress(carId, progress);
+          });
+          return { carId: car.id, carName: car.name, ...result };
+        } catch (error) {
+          console.error(`Car ${car.id} failed to start:`, error);
+          return { carId: car.id, carName: car.name, success: false, time: 0 };
+        }
+      });
+
+      const results = await Promise.all(racePromises);
+      const successfulCars = results.filter((result) => result.success);
+
+      if (successfulCars.length > 0) {
+        successfulCars.sort((a, b) => a.time - b.time);
+        const winner = successfulCars[0];
+
+        showNotification(`${winner.carName} wins! Time: ${winner.time.toFixed(2)}s`, 'success');
+
+        await apiService.saveWinner(winner.carId, winner.time);
+      } else {
+        showNotification('No winner - all cars broke down!', 'error');
+      }
+    } catch (error) {
+      console.error('Race failed:', error);
+      showNotification('Race failed. Please try again.', 'error');
+    } finally {
+      this.view.enableRaceControls();
+    }
   }
+
   private async handleReset(): Promise<void> {
     const cars = this.carModel.getCars();
     for (const car of cars) {
@@ -138,8 +157,18 @@ export class GarageController {
   }
 
   private async handleGenerateCars(): Promise<void> {
-    this.carModel.generateRandomCars(GENERATE_CARS_COUNT);
-    this.updateView();
+    try {
+      this.view.setGenerateButtonState(true, 'Generating...');
+
+      await this.carModel.generateRandomCars(GENERATE_CARS_COUNT);
+      this.updateView();
+      showNotification(`${GENERATE_CARS_COUNT} cars generated!`, 'success');
+    } catch (error) {
+      console.error('Failed to generate cars:', error);
+      showNotification('Failed to generate cars', 'error');
+    } finally {
+      this.view.setGenerateButtonState(false, 'Generate Cars');
+    }
   }
 
   private async handlePageChange(page: number): Promise<void> {
