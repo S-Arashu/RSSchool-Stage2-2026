@@ -2,6 +2,10 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 
 body {
@@ -92,4 +96,112 @@ body {
 
 .notification-info {
   background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+@media (max-width: 1200px) {
+  #app {
+    padding: 1.5rem;
+  }
+
+  .forms-section {
+    flex-direction: column;
+  }
+
+  .race-controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  #app {
+    padding: 1rem;
+  }
+
+  .navigation {
+    flex-direction: column;
+  }
+
+  .page-title {
+    font-size: 2rem;
+  }
+
+  .page-subtitle {
+    font-size: 1.2rem;
+  }
+
+  .car-form {
+    flex-direction: column;
+  }
+
+  .car-name-input {
+    width: 100%;
+  }
+
+  .race-controls {
+    flex-direction: column;
+  }
+
+  .race-controls button {
+    width: 100%;
+  }
+
+  .car-controls-panel {
+    flex-wrap: wrap;
+  }
+
+  .road {
+    height: 60px;
+  }
+
+  .car-icon {
+    font-size: 2rem;
+  }
+
+  .finish-flag {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .btn-engine {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .pagination {
+    flex-direction: column;
+  }
+
+  .notification {
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+
+button,
+input {
+  transition: all 0.2s ease;
+}
+
+button:focus,
+input:focus {
+  outline: 3px solid rgba(102, 126, 234, 0.5);
+  outline-offset: 2px;
 }
