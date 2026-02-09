@@ -28,34 +28,63 @@ export class AboutPage {
 
     const title = DOMHelper.createElement('h1', 'about-title', 'About Fun Chat');
 
-    const description = DOMHelper.createElement('div', 'about-description');
-    description.innerHTML = `
-      <p>Fun Chat is a real-time messaging application built with modern web technologies.</p>
-      <p>This project demonstrates:</p>
-      <ul>
-        <li>WebSocket protocol for real-time communication</li>
-        <li>Single Page Application (SPA) architecture</li>
-        <li>TypeScript for type-safe development</li>
-        <li>Modular code organization</li>
-      </ul>
-    `;
-
-    const author = DOMHelper.createElement('div', 'about-author');
-    author.innerHTML = `
-      <h2>Author</h2>
-      <p>Created as part of the Rolling Scopes School Stage 2 curriculum.</p>
-      <p>
-        <a href="https://github.com/S-Arashu" target="_blank">
-          GitHub Profile
-        </a>
-      </p>
-    `;
-
+    const description = this.createDescription();
+    const author = this.createAuthorSection();
     const year = DOMHelper.createElement('div', 'about-year');
     year.textContent = `© ${new Date().getFullYear()}`;
 
     content.append(title, description, author, year);
     return content;
+  }
+
+  private createDescription(): HTMLElement {
+    const description = DOMHelper.createElement('div', 'about-description');
+
+    const intro = DOMHelper.createElement(
+      'p',
+      '',
+      'Fun Chat is a real-time messaging application built with modern web technologies.'
+    );
+
+    const demoTitle = DOMHelper.createElement('p', '', 'This project demonstrates:');
+
+    const list = DOMHelper.createElement('ul');
+
+    const features = [
+      'WebSocket protocol for real-time communication',
+      'Single Page Application (SPA) architecture',
+      'TypeScript for type-safe development',
+      'Modular code organization',
+    ];
+
+    features.forEach((featureText) => {
+      const listItem = DOMHelper.createElement('li', '', featureText);
+      list.appendChild(listItem);
+    });
+
+    description.append(intro, demoTitle, list);
+    return description;
+  }
+
+  private createAuthorSection(): HTMLElement {
+    const author = DOMHelper.createElement('div', 'about-author');
+
+    const heading = DOMHelper.createElement('h2', '', 'Anastasiya Yelfimova');
+
+    const createdText = DOMHelper.createElement(
+      'p',
+      '',
+      'Created as part of the Rolling Scopes School Stage 2 curriculum.'
+    );
+
+    const linkParagraph = DOMHelper.createElement('p');
+    const githubLink = DOMHelper.createElement('a', '', 'GitHub Profile');
+    githubLink.setAttribute('href', 'https://github.com/S-Arashu');
+    githubLink.setAttribute('target', '_blank');
+    linkParagraph.appendChild(githubLink);
+
+    author.append(heading, createdText, linkParagraph);
+    return author;
   }
 
   private createNavigation(): HTMLElement {
