@@ -54,6 +54,5 @@ export class FooterComponent {
     return DOMHelper.createElement('div', 'footer-year', `© ${currentYear}`);
   }
 
-  // destroy(): void {
-  // }
+  destroy(): void {}
 }

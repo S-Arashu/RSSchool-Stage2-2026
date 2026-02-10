@@ -175,6 +175,5 @@ export class UserListComponent {
     this.onUserSelect(userLogin);
   }
 
-  // destroy(): void {
-  // }
+  destroy(): void {}
 }

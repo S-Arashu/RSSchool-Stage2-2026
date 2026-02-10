@@ -325,6 +325,5 @@ export class ChatComponent {
     }
   }
 
-  // destroy(): void {
-  // }
+  destroy(): void {}
 }

@@ -73,6 +73,5 @@ export class HeaderComponent {
     this.onLogout();
   }
 
-  // destroy(): void {
-  // }
+  destroy(): void {}
 }
