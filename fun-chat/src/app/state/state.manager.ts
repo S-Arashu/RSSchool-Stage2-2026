@@ -1,8 +1,8 @@
-import type { User, Message, UserStatus } from '../models/types';
+import type { User, Message, UserStatus, UserOnlineStatus } from '../models/types';
 
 interface AppState {
   currentUser: User | null;
-  users: Map<string, UserStatus>;
+  users: Map<string, UserOnlineStatus>;
   messages: Map<string, Message[]>;
   selectedUser: string | null;
   unreadCounts: Map<string, number>;
@@ -46,11 +46,15 @@ export class StateManager {
   }
 
   updateUserStatus(userStatus: UserStatus): void {
-    this.state.users.set(userStatus.login, userStatus);
+    const onlineStatus: UserOnlineStatus = {
+      login: userStatus.login,
+      isOnline: userStatus.isLogined,
+    };
+    this.state.users.set(userStatus.login, onlineStatus);
     this.notify();
   }
 
-  getUsers(): UserStatus[] {
+  getUsers(): UserOnlineStatus[] {
     return Array.from(this.state.users.values()).filter(
       (user) => user.login !== this.state.currentUser?.login
     );

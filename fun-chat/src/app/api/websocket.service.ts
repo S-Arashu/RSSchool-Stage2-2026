@@ -68,13 +68,16 @@ export class WebSocketService {
   private handleMessage(data: string): void {
     try {
       const message: WSMessage = JSON.parse(data);
+      console.log('WS message received:', message.type, message.payload);
       const handler = this.messageHandlers.get(message.type);
 
       if (handler && message.payload !== null) {
         handler(message.payload);
+      } else {
+        console.warn('No handler for type:', message.type, 'or payload is null');
       }
     } catch (error) {
-      console.error('Failed to parse Websocket message:', error);
+      console.error('Failed to parse WebSocket message:', error);
     }
   }
 

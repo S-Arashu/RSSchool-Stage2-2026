@@ -1,4 +1,12 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
+# If npx is not present, skip the hook so CI/build environments don't fail
+if ! command -v npx >/dev/null 2>&1; then
+  exit 0
+fi
+
+# existing hook command, e.g.:
+npx lint-staged
+
 npx lint-staged

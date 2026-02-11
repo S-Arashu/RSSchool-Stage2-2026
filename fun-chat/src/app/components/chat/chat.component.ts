@@ -98,12 +98,14 @@ export class ChatComponent {
       return;
     }
 
-    const message: WSMessage<{ to: string; text: string }> = {
+    const message: WSMessage<{ message: { to: string; text: string } }> = {
       id: null,
       type: WSMessageType.MSG_SEND,
       payload: {
-        to: selectedUser,
-        text: text,
+        message: {
+          to: selectedUser,
+          text: text,
+        },
       },
     };
 
@@ -274,37 +276,38 @@ export class ChatComponent {
         message.to === this.currentUser.login &&
         !message.status.isReaded
       ) {
-        const readMessage: WSMessage<{ id: string }> = {
+        this.wsService.send({
           id: null,
           type: WSMessageType.MSG_READ,
-          payload: { id: message.id },
-        };
-        this.wsService.send(readMessage);
+          payload: {
+            message: { id: message.id },
+          },
+        });
       }
     });
   }
 
   private handleDeleteMessage(messageId: string): void {
-    const deleteMessage: WSMessage<{ id: string }> = {
+    this.wsService.send({
       id: null,
       type: WSMessageType.MSG_DELETE,
-      payload: { id: messageId },
-    };
-
-    this.wsService.send(deleteMessage);
+      payload: {
+        message: { id: messageId },
+      },
+    });
   }
 
   private handleEditMessage(messageId: string, newText: string): void {
-    const editMessage: WSMessage<{ id: string; text: string }> = {
+    this.wsService.send({
       id: null,
       type: WSMessageType.MSG_EDIT,
       payload: {
-        id: messageId,
-        text: newText,
+        message: {
+          id: messageId,
+          text: newText,
+        },
       },
-    };
-
-    this.wsService.send(editMessage);
+    });
   }
 
   private enableInput(): void {

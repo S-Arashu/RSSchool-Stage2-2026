@@ -1,4 +1,4 @@
-import { type UserStatus } from '../../models/types';
+import { type UserOnlineStatus } from '../../models/types';
 import { StateManager } from '../../state/state.manager';
 import { DOMHelper } from '../../utils/helpers';
 import './user-list.styles.css';
@@ -10,8 +10,8 @@ export class UserListComponent {
 
   private searchInput!: HTMLInputElement;
   private userListContainer!: HTMLElement;
-  private users: UserStatus[] = [];
-  private filteredUsers: UserStatus[] = [];
+  private users: UserOnlineStatus[] = [];
+  private filteredUsers: UserOnlineStatus[] = [];
 
   constructor(
     container: HTMLElement,
@@ -86,7 +86,7 @@ export class UserListComponent {
       const emptyMessage = DOMHelper.createElement(
         'div',
         'empty-message',
-        this.searchInput.value ? 'No users found' : 'No users online'
+        this.searchInput.value ? 'No users found' : 'No users yet'
       );
       this.userListContainer.appendChild(emptyMessage);
       return;
@@ -98,7 +98,7 @@ export class UserListComponent {
     });
   }
 
-  private createUserItem(user: UserStatus): HTMLElement {
+  private createUserItem(user: UserOnlineStatus): HTMLElement {
     const item = DOMHelper.createElement('div', 'user-item');
     item.setAttribute('data-login', user.login);
 
@@ -122,12 +122,11 @@ export class UserListComponent {
 
   private createAvatar(login: string): HTMLElement {
     const avatar = DOMHelper.createElement('div', 'user-avatar');
-    const initial = login.charAt(0).toUpperCase();
-    avatar.textContent = initial;
+    avatar.textContent = login.charAt(0).toUpperCase();
     return avatar;
   }
 
-  private createUserInfo(user: UserStatus): HTMLElement {
+  private createUserInfo(user: UserOnlineStatus): HTMLElement {
     const info = DOMHelper.createElement('div', 'user-info');
 
     const name = DOMHelper.createElement('div', 'user-name', user.login);

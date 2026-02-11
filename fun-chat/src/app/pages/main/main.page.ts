@@ -89,51 +89,80 @@ export class MainPage {
   }
 
   private setupWebSocketHandlers(): void {
-    this.wsService.on<Message>(WSMessageType.MSG_FROM_USER, (message) => {
-      this.handleIncomingMessage(message);
-    });
+    this.wsService.on(WSMessageType.USER_ACTIVE, (payload) => {
+      const response = payload as { users: UserStatus[] };
 
-    this.wsService.on<Message>(WSMessageType.MSG_DELIVER, (message) => {
-      this.stateManager.updateMessage(message);
-      this.chatComponent.updateChatView();
-    });
+      if ('users' in response) {
+        response.users.forEach((user) => {
+          this.stateManager.updateUserStatus(user);
+        });
+      } else {
+        this.stateManager.updateUserStatus(payload as UserStatus);
+      }
 
-    this.wsService.on<Message>(WSMessageType.MSG_READ, (message) => {
-      this.stateManager.updateMessage(message);
-      this.chatComponent.updateChatView();
-    });
-
-    this.wsService.on<{ id: string }>(WSMessageType.MSG_DELETE, (payload) => {
-      this.stateManager.deleteMessage(payload.id);
-      this.chatComponent.updateChatView();
-      this.userListComponent.updateUserList();
-    });
-
-    this.wsService.on<Message>(WSMessageType.MSG_EDIT, (message) => {
-      this.stateManager.updateMessage(message);
-      this.chatComponent.updateChatView();
-    });
-
-    this.wsService.on<UserStatus>(WSMessageType.USER_ACTIVE, (userStatus) => {
-      this.stateManager.updateUserStatus(userStatus);
       this.userListComponent.updateUserList();
       this.chatComponent.updateChatView();
     });
 
-    this.wsService.on<UserStatus>(WSMessageType.USER_INACTIVE, (userStatus) => {
-      this.stateManager.updateUserStatus(userStatus);
+    this.wsService.on(WSMessageType.USER_INACTIVE, (payload) => {
+      const response = payload as { users: UserStatus[] };
+
+      if ('users' in response) {
+        response.users.forEach((user) => {
+          this.stateManager.updateUserStatus(user);
+        });
+      } else {
+        this.stateManager.updateUserStatus(payload as UserStatus);
+      }
+
       this.userListComponent.updateUserList();
       this.chatComponent.updateChatView();
     });
 
-    this.wsService.on<UserStatus>(WSMessageType.USER_EXTERNAL_LOGIN, (userStatus) => {
-      this.stateManager.updateUserStatus(userStatus);
+    this.wsService.on(WSMessageType.USER_EXTERNAL_LOGIN, (payload) => {
+      const response = payload as { user: UserStatus };
+      const userStatus = 'user' in response ? response.user : (payload as UserStatus);
+      this.stateManager.updateUserStatus({ login: userStatus.login, isLogined: true });
       this.userListComponent.updateUserList();
     });
 
-    this.wsService.on<UserStatus>(WSMessageType.USER_EXTERNAL_LOGOUT, (userStatus) => {
-      this.stateManager.updateUserStatus(userStatus);
+    this.wsService.on(WSMessageType.USER_EXTERNAL_LOGOUT, (payload) => {
+      const response = payload as { user: UserStatus };
+      const userStatus = 'user' in response ? response.user : (payload as UserStatus);
+      this.stateManager.updateUserStatus({ login: userStatus.login, isLogined: false });
       this.userListComponent.updateUserList();
+    });
+
+    this.wsService.on(WSMessageType.MSG_FROM_USER, (payload) => {
+      const response = payload as { message: Message };
+      this.handleIncomingMessage(response.message);
+    });
+
+    this.wsService.on<{ message: Message }>(WSMessageType.MSG_DELIVER, (payload) => {
+      this.stateManager.updateMessage(payload.message);
+      this.chatComponent.updateChatView();
+    });
+
+    this.wsService.on<{ message: Message }>(WSMessageType.MSG_READ, (payload) => {
+      this.stateManager.updateMessage(payload.message);
+      this.chatComponent.updateChatView();
+    });
+
+    this.wsService.on<{ message: { id: string } }>(WSMessageType.MSG_DELETE, (payload) => {
+      this.stateManager.deleteMessage(payload.message.id);
+      this.chatComponent.updateChatView();
+      this.userListComponent.updateUserList();
+    });
+
+    this.wsService.on<{ message: Message }>(WSMessageType.MSG_EDIT, (payload) => {
+      this.stateManager.updateMessage(payload.message);
+      this.chatComponent.updateChatView();
+    });
+
+    this.wsService.on(WSMessageType.MSG_SEND, (payload) => {
+      const response = payload as { message: Message };
+      this.stateManager.addMessage(response.message);
+      this.chatComponent.updateChatView();
     });
   }
 

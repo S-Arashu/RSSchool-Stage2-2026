@@ -63,13 +63,19 @@ export class HeaderComponent {
   }
 
   private handleLogout(): void {
-    const message: WSMessage<null> = {
+    const currentUser = this.currentUser;
+
+    this.wsService.send({
       id: null,
       type: WSMessageType.USER_LOGOUT,
-      payload: null,
-    };
+      payload: {
+        user: {
+          login: currentUser.login,
+          password: '',
+        },
+      },
+    });
 
-    this.wsService.send(message);
     this.onLogout();
   }
 

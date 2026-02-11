@@ -1,0 +1,108 @@
+:root {
+  --primary-color: #0084ff;
+  --primary-hover: #0073e6;
+  --background: #f0f2f5;
+  --white: #ffffff;
+  --text-primary: #050505;
+  --text-secondary: #65676b;
+  --border-color: #e4e6eb;
+  --error-color: #f02849;
+  --success-color: #42b72a;
+  --online-color: #31a24c;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
+.connection-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--text-primary);
+  color: var(--white);
+  padding: 16px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  animation: slideIn 0.3s ease;
+  max-width: 400px;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.connection-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 20px;
+  text-align: center;
+}
+
+.connection-error h1 {
+  font-size: 32px;
+  color: var(--error-color);
+  margin-bottom: 16px;
+}
+
+.connection-error p {
+  font-size: 18px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  max-width: 500px;
+}
+
+.connection-error button {
+  padding: 12px 32px;
+  background: var(--primary-color);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.connection-error button:hover {
+  background: var(--primary-hover);
+}
+
+@media (max-width: 768px) {
+  .connection-notification {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}

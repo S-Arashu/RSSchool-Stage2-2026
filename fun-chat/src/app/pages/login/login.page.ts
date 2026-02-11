@@ -1,10 +1,4 @@
-import {
-  AppRoute,
-  type LoginData,
-  type User,
-  WSMessageType,
-  type WSMessage,
-} from '../../models/types';
+import { AppRoute, type User, WSMessageType } from '../../models/types';
 import { LoginValidator, PasswordValidator } from '../../utils/validators';
 import { DOMHelper } from '../../utils/helpers';
 import { WebSocketService } from '../../api/websocket.service';
@@ -169,37 +163,37 @@ export class LoginPage {
     const isLoginValid = this.validateLoginField();
     const isPasswordValid = this.validatePasswordField();
 
-    if (!isLoginValid && !isPasswordValid) {
+    if (!isLoginValid || !isPasswordValid) {
       return;
     }
 
     this.submitButton.disabled = true;
     this.submitButton.textContent = 'Signing in...';
 
-    const loginData: LoginData = {
-      login: this.loginInput.value.trim(),
-      password: this.passwordInput.value,
-    };
-
-    this.sendLoginRequest(loginData);
-  }
-
-  private sendLoginRequest(loginData: LoginData): void {
-    const message: WSMessage<LoginData> = {
+    this.wsService.send({
       id: null,
       type: WSMessageType.USER_LOGIN,
-      payload: loginData,
-    };
-
-    this.wsService.send(message);
+      payload: {
+        user: {
+          login: this.loginInput.value.trim(),
+          password: this.passwordInput.value,
+        },
+      },
+    });
   }
 
   private setupWSHandlers(): void {
-    this.wsService.on<{ user: User } | { error: string }>(WSMessageType.USER_LOGIN, (payload) => {
-      if ('user' in payload) {
-        this.handleLoginSuccess(payload.user);
-      } else if ('error' in payload) {
-        this.handleLoginError(payload.error);
+    this.wsService.on(WSMessageType.USER_LOGIN, (payload) => {
+      console.log('Login response:', payload);
+
+      const response = payload as Record<string, unknown>;
+
+      if ('user' in response) {
+        const user = response['user'] as User;
+        this.handleLoginSuccess(user);
+      } else if ('error' in response) {
+        const error = response['error'] as string;
+        this.handleLoginError(error);
       }
     });
   }

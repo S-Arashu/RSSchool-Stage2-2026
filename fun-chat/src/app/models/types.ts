@@ -20,6 +20,11 @@ export interface MessageStatus {
 
 export interface UserStatus {
   login: string;
+  isLogined: boolean;
+}
+
+export interface UserOnlineStatus {
+  login: string;
   isOnline: boolean;
 }
 
@@ -52,9 +57,13 @@ export interface ErrorPayload {
   error: string;
 }
 
-export interface LoginData {
+export interface LoginCredentials {
   login: string;
   password: string;
+}
+
+export interface LoginData {
+  user: LoginCredentials;
 }
 
 export enum AppRoute {
